@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AarogyaAI Health Assistant – Chatbot</title>
+  <meta name="description" content="Chat with AarogyaAI's AI health assistant to check symptoms, get recommendations, and book appointments." />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="js/auth-guard.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: rgba(255,255,255,.15);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.2);
+      padding: .8rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-brand { color: white; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+    .topbar-brand i { margin-right: .4rem; }
+
+    /* ── Chat Shell ── */
+    .chat-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 780px;
+      margin: 1.5rem auto;
+      width: 100%;
+      padding: 0 1rem;
+    }
+
+    .chat-card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.18);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 130px);
+      min-height: 500px;
+      overflow: hidden;
+    }
+
+    /* ── Chat Header ── */
+    .chat-header {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .bot-avatar {
+      width: 46px; height: 46px;
+      background: rgba(255,255,255,.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; color: white;
+      flex-shrink: 0;
+    }
+
+    .chat-header-info h5 { color: white; font-weight: 700; margin: 0; }
+    .online-dot {
+      width: 8px; height: 8px; background: #4ade80;
+      border-radius: 50%; display: inline-block; margin-right: .3rem;
+    }
+    .chat-header-info small { color: rgba(255,255,255,.8); }
+
+    /* ── Messages ── */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      scroll-behavior: smooth;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: #e0e7ff; border-radius: 2px; }
+
+    /* Bubble Base */
+    .bubble-row { display: flex; gap: .6rem; align-items: flex-end; }
+    .bubble-row.user { flex-direction: row-reverse; }
+
+    .bubble-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; flex-shrink: 0;
+    }
+    .bot-avatar-sm { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: white; }
+    .user-avatar-sm { background: #6366f1; color: white; }
+
+    .bubble {
+      max-width: 72%;
+      padding: .8rem 1.1rem;
+      border-radius: 18px;
+      font-size: .92rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble.bot {
+      background: #f0f4ff;
+      border-bottom-left-radius: 4px;
+      color: #2c3e50;
+    }
+    .bubble.user {
+      background: linear-gradient(135deg, #6366f1, #0ea5e9);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .bubble a { color: #6366f1; font-weight: 600; }
+    .bubble.user a { color: #e0eaff; }
+
+    /* Quick replies */
+    .quick-replies {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+      margin-top: .75rem;
+    }
+    .quick-reply-btn {
+      background: white;
+      border: 1.5px solid #6366f1;
+      color: #6366f1;
+      border-radius: 20px;
+      padding: .35rem .9rem;
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .quick-reply-btn:hover {
+      background: #6366f1;
+      color: white;
+    }
+
+    /* Typing indicator */
+    .typing { display: flex; align-items: center; gap: 4px; padding: .7rem 1rem; }
+    .typing span {
+      width: 8px; height: 8px; background: #9ca3af; border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: .2s; }
+    .typing span:nth-child(3) { animation-delay: .4s; }
+    @keyframes bounce { 0%,60%,100%{ transform: translateY(0); } 30%{ transform: translateY(-6px); } }
+
+    /* ── Input Bar ── */
+    .chat-input-bar {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid #f0f2f8;
+      display: flex;
+      gap: .75rem;
+      align-items: center;
+      background: white;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 2px solid #e0e7ff;
+      border-radius: 25px;
+      padding: .65rem 1.2rem;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s;
+      font-family: 'Inter', sans-serif;
+      resize: none;
+      max-height: 100px;
+      min-height: 42px;
+    }
+    .chat-input:focus { border-color: #6366f1; }
+
+    .send-btn {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #6366f1, #0ea5e9);
+      border: none; border-radius: 50%;
+      color: white; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity .2s, transform .15s;
+    }
+    .send-btn:disabled { opacity: .5; cursor: default; }
+    .send-btn:not(:disabled):hover { transform: scale(1.1); }
+
+    /* Timestamp */
+    .msg-time { font-size: .7rem; color: #b0b8cc; margin-top: .2rem; }
+    .bubble-row.user .msg-time { text-align: right; }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a href="patient-dashboard.html" class="topbar-brand">
+      <i class="fas fa-heartbeat"></i> AarogyaAI
+    </a>
+    <div>
+      <a href="patient-dashboard.html" class="btn btn-sm btn-light me-2">
+        <i class="fas fa-arrow-left me-1"></i> Dashboard
+      </a>
+      <button class="btn btn-sm btn-outline-light" onclick="AarogyaAuth.logout()">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Chat -->
+  <div class="chat-shell">
+    <div class="chat-card">
+      <!-- Header -->
+      <div class="chat-header">
+        <div class="bot-avatar"><i class="fas fa-robot"></i></div>
+        <div class="chat-header-info">
+          <h5>AarogyaAI Health Assistant</h5>
+          <small><span class="online-dot"></span>Online — ask me anything about your health</small>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <!-- Input Bar -->
+      <div class="chat-input-bar">
+        <textarea
+          id="chatInput"
+          class="chat-input"
+          placeholder="Type your symptoms or question…"
+          rows="1"
+          onkeydown="handleEnter(event)"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    AarogyaAuth.requirePatient();
+
+    const API   = `${window.location.origin}/api`;
+    const token = localStorage.getItem('token');
+    const msgs  = document.getElementById('chatMessages');
+    let   sending = false;
+
+    function ts() {
+      return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function scrollToBottom() {
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function appendBubble(role, text, quickReplies = []) {
+      const isBot = role === 'bot';
+      const row = document.createElement('div');
+      row.className = `bubble-row ${isBot ? 'bot' : 'user'}`;
+
+      const avatar = `
+        <div class="bubble-avatar ${isBot ? 'bot-avatar-sm' : 'user-avatar-sm'}">
+          <i class="fas ${isBot ? 'fa-robot' : 'fa-user'}"></i>
+        </div>`;
+
+      const safeText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+      let qrHtml = '';
+      if (quickReplies?.length) {
+        qrHtml = `<div class="quick-replies">${quickReplies.map(qr =>
+          `<button class="quick-reply-btn" onclick="sendQuick('${qr.replace(/'/g, "\\'")}')">${qr}</button>`
+        ).join('')}</div>`;
+      }
+
+      row.innerHTML = `
+        ${avatar}
+        <div>
+          <div class="bubble ${role}">${safeText}${qrHtml}</div>
+          <div class="msg-time">${ts()}</div>
+        </div>`;
+
+      // Special: if bot message has disease_url, add link
+      msgs.appendChild(row);
+      scrollToBottom();
+    }
+
+    function showTyping() {
+      const row = document.createElement('div');
+      row.className = 'bubble-row bot';
+      row.id = 'typingIndicator';
+      row.innerHTML = `
+        <div class="bubble-avatar bot-avatar-sm"><i class="fas fa-robot"></i></div>
+        <div class="bubble bot" style="padding:.7rem 1.1rem;">
+          <div class="typing"><span></span><span></span><span></span></div>
+        </div>`;
+      msgs.appendChild(row);
+      scrollToBottom();
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text  = input.value.trim();
+      if (!text || sending) return;
+
+      sending = true;
+      document.getElementById('sendBtn').disabled = true;
+      input.value = '';
+      input.style.height = 'auto';
+
+      appendBubble('user', text);
+      showTyping();
+
+      try {
+        const res  = await fetch(`${API}/chatbot/message`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json();
+        hideTyping();
+
+        if (data.success && data.response) {
+          const r = data.response;
+          let msg = r.message;
+
+          // Append disease action link if present
+          if (r.disease_url) {
+            msg += `\n\n<a href="${r.disease_url}"><i class="fas fa-arrow-right me-1"></i>Start ${r.disease} Risk Assessment</a>`;
+          }
+
+          appendBubble('bot', msg, r.quick_replies);
+        } else {
+          appendBubble('bot', data.error || 'Something went wrong. Please try again.');
+        }
+      } catch {
+        hideTyping();
+        appendBubble('bot', 'Could not reach the server. Make sure the backend is running.');
+      } finally {
+        sending = false;
+        document.getElementById('sendBtn').disabled = false;
+        input.focus();
+      }
+    }
+
+    function sendQuick(text) {
+      document.getElementById('chatInput').value = text;
+      sendMessage();
+    }
+
+    function handleEnter(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    // Auto-resize textarea
+    document.getElementById('chatInput').addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+    });
+
+    // Welcome message
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        appendBubble('bot',
+          "Hello! 👋 I'm AarogyaAI's health assistant.\n\nI can help you:\n• Check disease risk (diabetes, heart, liver, kidney)\n• Book appointments with specialists\n• Answer health questions\n\nWhat health concern brings you here today?",
+          ['Check Diabetes Risk', 'Check Heart Risk', 'Book Appointment', 'What is diabetes?']
+        );
+      }, 400);
+    });
+  </script>
+  <script src="js/notifications.js"></script>
+</body>
+</html>

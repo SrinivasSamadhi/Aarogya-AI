@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,19 +8,29 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #e73c53 0%, #e73c53 100%);
             min-height: 100vh;
             padding: 20px;
             background:
-                linear-gradient(135deg, rgba(118, 139, 231, 0.45) 0%, rgba(215,184,245,0.45) 100%),
+                linear-gradient(135deg, rgba(118, 139, 231, 0.45) 0%, rgba(215, 184, 245, 0.45) 100%),
                 url('images/background.jpg') center/cover no-repeat fixed;
         }
-        .container-custom { max-width: 900px; margin: 0 auto; }
+
+        .container-custom {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
         .back-btn {
-            background: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.2);
             color: white;
             border: none;
             padding: 0.75rem 1.5rem;
@@ -29,30 +40,70 @@
             transition: all 0.3s ease;
             cursor: pointer;
         }
-        .back-btn:hover { background: rgba(255,255,255,0.3); transform: translateX(-5px); }
-        .prediction-card { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); overflow: hidden; }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .prediction-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
         .card-header-custom {
             background: linear-gradient(135deg, #e73c53, #e73c53);
             color: white;
             padding: 2rem;
             text-align: center;
         }
-        .card-header-custom i {font-size: 3rem; margin-bottom: 1rem; }
-        .card-header-custom h2 { margin: 0; font-weight: bold; }
-        .card-body-custom { padding: 2.5rem; }
-        .form-label { font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem; }
-        .form-label .required { color: rgb(245, 72, 72); }
-        .form-control, .form-select {
+
+        .card-header-custom i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-header-custom h2 {
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .card-body-custom {
+            padding: 2.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-label .required {
+            color: rgb(245, 72, 72);
+        }
+
+        .form-control,
+        .form-select {
             border-radius: 10px;
             border: 2px solid #e0e0e0;
             padding: 0.75rem;
             transition: all 0.3s ease;
         }
-        .form-control:focus, .form-select:focus {
+
+        .form-control:focus,
+        .form-select:focus {
             border-color: #e74c3c;
             box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25);
         }
-        .input-info { font-size: 0.85rem; color: #7f8c8d; margin-top: 0.25rem; }
+
+        .input-info {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 0.25rem;
+        }
+
         .btn-predict {
             width: 100%;
             padding: 1rem;
@@ -68,8 +119,17 @@
             margin-top: 1.5rem;
             cursor: pointer;
         }
-        .btn-predict:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4); }
-        .btn-predict:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-predict:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .result-card {
             background: #f8f9fa;
             border-radius: 15px;
@@ -78,16 +138,49 @@
             border-left: 5px solid #e74c3c;
             display: none;
         }
-        .result-card.show { display: block; animation: slideIn 0.5s ease; }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .result-card.show {
+            display: block;
+            animation: slideIn 0.5s ease;
         }
-        .result-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
-        .result-icon { font-size: 3rem; }
-        .result-icon.positive { color: #e74c3c; }
-        .result-icon.negative { color: #27ae60; }
-        .result-title { font-size: 1.5rem; font-weight: bold; color: #2c3e50; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-icon {
+            font-size: 3rem;
+        }
+
+        .result-icon.positive {
+            color: #e74c3c;
+        }
+
+        .result-icon.negative {
+            color: #27ae60;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
         .confidence-bar {
             background: #e0e0e0;
             height: 30px;
@@ -95,6 +188,7 @@
             overflow: hidden;
             margin: 1rem 0;
         }
+
         .confidence-fill {
             height: 100%;
             background: linear-gradient(90deg, #e74c3c, #c0392b);
@@ -105,9 +199,25 @@
             font-weight: bold;
             transition: width 1s ease;
         }
-        .recommendations { background: white; padding: 1.5rem; border-radius: 10px; margin-top: 1.5rem; }
-        .recommendations h5 { color: #2c3e50; margin-bottom: 1rem; font-weight: bold; }
-        .recommendations ul { list-style: none; padding: 0; }
+
+        .recommendations {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+        }
+
+        .recommendations h5 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+
         .recommendations li {
             padding: 0.75rem;
             margin-bottom: 0.5rem;
@@ -115,12 +225,18 @@
             border-radius: 8px;
             border-left: 3px solid #e74c3c;
         }
-        .recommendations li i { color: #e74c3c; margin-right: 0.5rem; }
+
+        .recommendations li i {
+            color: #e74c3c;
+            margin-right: 0.5rem;
+        }
+
         .appointment-section {
             margin-top: 2rem;
             padding-top: 2rem;
             border-top: 2px solid #e0e0e0;
         }
+
         .btn-appointment {
             background: linear-gradient(135deg, #27ae60, #229954);
             color: white;
@@ -131,19 +247,26 @@
             transition: all 0.3s ease;
             cursor: pointer;
         }
+
         .btn-appointment:hover {
             transform: scale(1.05);
             box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
         }
+
         .appointment-form {
             background: white;
             padding: 2rem;
             border-radius: 15px;
             margin-top: 1.5rem;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
             display: none;
         }
-        .appointment-form.show { display: block; animation: slideIn 0.5s ease; }
+
+        .appointment-form.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
         .btn-book {
             background: linear-gradient(135deg, #27ae60, #229954);
             color: white;
@@ -153,7 +276,11 @@
             font-weight: 600;
             transition: all 0.3s ease;
         }
-        .btn-book:hover { transform: scale(1.05); }
+
+        .btn-book:hover {
+            transform: scale(1.05);
+        }
+
         .loading-overlay {
             display: none;
             position: fixed;
@@ -161,18 +288,86 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0, 0, 0, 0.7);
             z-index: 9999;
             justify-content: center;
             align-items: center;
         }
-        .loading-overlay.show { display: flex; }
-        .loading-content { text-align: center; color: white; }
-        .spinner { width: 60px; height: 60px; border: 5px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @media (max-width: 768px) { .card-body-custom { padding: 1.5rem; } }
-    </style>
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .card-body-custom {
+                padding: 1.5rem;
+            }
+        }
+    
+
+        /* ── Recommended Doctors ─────────────────────────────── */
+        .rec-section {
+            display: none;
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            border-top: 3px solid #22c55e;
+            border-radius: 0 0 15px 15px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        .rec-section h5 { color: #166534; font-weight: 700; margin-bottom: 1rem; }
+        .rec-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: .75rem;
+            cursor: pointer;
+            transition: all .2s;
+            border: 1px solid #bbf7d0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        }
+        .rec-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(34,197,94,.2); border-color: #22c55e; }
+        .rec-rank { font-size: 1.6rem; }
+        .rec-info { flex: 1; }
+        .rec-name  { font-weight: 700; color: #1e293b; font-size: 1rem; }
+        .rec-spec  { color: #475569; font-size: .85rem; margin-top: .1rem; }
+        .rec-meta  { display: flex; gap: 1rem; margin-top: .4rem; font-size: .8rem; flex-wrap: wrap; }
+        .rec-exp   { color: #64748b; }
+        .rec-load  { font-weight: 600; }
+        .rec-book-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white; border: none; border-radius: 10px;
+            padding: .5rem 1rem; font-size: .85rem; font-weight: 600;
+            white-space: nowrap; cursor: pointer; transition: .2s;
+        }
+        .rec-book-btn:hover { transform: scale(1.05); }
+
+</style>
 </head>
+
 <body>
     <div class="loading-overlay" id="loadingOverlay">
         <div class="loading-content">
@@ -189,7 +384,7 @@
 
         <div class="prediction-card">
             <div class="card-header-custom">
-                <i class="fas fa-syringe"  ></i>
+                <i class="fas fa-syringe"></i>
                 <h2>Diabetes Risk Assessment</h2>
                 <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">
                     Enter your health parameters for AI-powered diabetes prediction
@@ -199,20 +394,23 @@
             <div class="card-body-custom">
                 <div class="alert alert-warning">
                     <i class="fas fa-exclamation-triangle"></i>
-                    <strong>Disclaimer:</strong> This is an AI prediction tool and should not replace professional medical advice.
+                    <strong>Disclaimer:</strong> This is an AI prediction tool and should not replace professional
+                    medical advice.
                 </div>
 
                 <form id="diabetesForm">
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Pregnancies <span class="required">*</span></label>
-                            <input type="number" class="form-control" id="pregnancies" min="0" max="20" placeholder="e.g., 6" required>
+                            <input type="number" class="form-control" id="pregnancies" min="0" max="20"
+                                placeholder="e.g., 6" required>
                             <div class="input-info">Number of times pregnant (0 for males)</div>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Glucose Level (mg/dL) <span class="required">*</span></label>
-                            <input type="number" class="form-control" id="glucose" min="0" max="300" placeholder="e.g., 148" required>
+                            <input type="number" class="form-control" id="glucose" min="0" max="300"
+                                placeholder="e.g., 148" required>
                             <div class="input-info">Plasma glucose concentration (Normal: 70-125)</div>
                         </div>
                     </div>
@@ -220,13 +418,15 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Blood Pressure (mm Hg) <span class="required">*</span></label>
-                            <input type="number" class="form-control" id="bloodPressure" min="0" max="200" placeholder="e.g., 72" required>
+                            <input type="number" class="form-control" id="bloodPressure" min="0" max="200"
+                                placeholder="e.g., 72" required>
                             <div class="input-info">Diastolic blood pressure (Normal: 60-80)</div>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Skin Thickness (mm) <span class="required">*</span></label>
-                            <input type="number" class="form-control" id="skinThickness" min="0" max="100" placeholder="e.g., 35" required>
+                            <input type="number" class="form-control" id="skinThickness" min="0" max="100"
+                                placeholder="e.g., 35" required>
                             <div class="input-info">Triceps skin fold thickness</div>
                         </div>
                     </div>
@@ -234,13 +434,15 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Insulin (µU/mL) <span class="required">*</span></label>
-                            <input type="number" class="form-control" id="insulin" min="0" max="900" placeholder="e.g., 0" required>
+                            <input type="number" class="form-control" id="insulin" min="0" max="900"
+                                placeholder="e.g., 0" required>
                             <div class="input-info">2-Hour serum insulin (Normal: 16-166)</div>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">BMI <span class="required">*</span></label>
-                            <input type="number" class="form-control" id="bmi" min="0" max="70" step="0.1" placeholder="e.g., 33.6" required>
+                            <input type="number" class="form-control" id="bmi" min="0" max="70" step="0.1"
+                                placeholder="e.g., 33.6" required>
                             <div class="input-info">Body Mass Index (weight in kg/(height in m)²)</div>
                         </div>
                     </div>
@@ -248,20 +450,23 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Diabetes Pedigree Function <span class="required">*</span></label>
-                            <input type="number" class="form-control" id="diabetesPedigree" min="0" max="3" step="0.001" placeholder="e.g., 0.627" required>
+                            <input type="number" class="form-control" id="diabetesPedigree" min="0" max="3" step="0.001"
+                                placeholder="e.g., 0.627" required>
                             <div class="input-info">Family history indicator (0.078-2.42)</div>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Age (years) <span class="required">*</span></label>
-                            <input type="number" class="form-control" id="age" min="1" max="120" placeholder="e.g., 50" required>
+                            <input type="number" class="form-control" id="age" min="1" max="120" placeholder="e.g., 50"
+                                required>
                             <div class="input-info">Your current age</div>
                         </div>
                     </div>
 
                     <button type="submit" class="btn-predict" id="predictBtn">
                         <i class="fas fa-brain"></i> <span id="predictBtnText">Analyze & Predict</span>
-                        <span id="predictSpinner" class="spinner-border spinner-border-sm" style="display: none;"></span>
+                        <span id="predictSpinner" class="spinner-border spinner-border-sm"
+                            style="display: none;"></span>
                     </button>
                 </form>
 
@@ -287,12 +492,37 @@
                         <ul id="recommendationsList"></ul>
                     </div>
 
+                    
+                    <!-- AI Doctor Recommendations (shown after prediction) -->
+                    <div class="rec-section" id="recommendedDoctors">
+                        <h5><i class="fas fa-robot me-2"></i>AI-Recommended Specialists</h5>
+                        <p class="text-muted" style="font-size:.88rem; margin-bottom:.75rem;">
+                            Based on your diagnosis, these doctors are ranked by specialization fit, experience, and current availability:
+                        </p>
+                        <div id="recDoctorList"></div>
+                    </div>
+
                     <div class="appointment-section">
                         <h5 class="mb-3"><i class="fas fa-calendar-check"></i> Book an Appointment</h5>
-                        <p class="text-muted">Consult with a diabetologist for detailed evaluation and treatment plan.</p>
+                        <p class="text-muted">Consult with a diabetologist for detailed evaluation and treatment plan.
+                        </p>
                         <button class="btn-appointment" onclick="showAppointmentForm()">
                             <i class="fas fa-user-md"></i> Schedule Appointment with Diabetologist
                         </button>
+                    </div>
+
+                    <div class="appointment-section"
+                        style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-top: 3px solid #0ea5e9;">
+                        <h5 class="mb-3" style="color: #0369a1;"><i class="fas fa-file-pdf"></i> Download Health Report
+                        </h5>
+                        <p class="text-muted">Get a detailed PDF report of your prediction results, health parameters,
+                            and recommendations.</p>
+                        <button class="btn-appointment" id="downloadReportBtn" onclick="downloadReport()"
+                            style="background: linear-gradient(135deg, #0ea5e9, #0369a1);">
+                            <i class="fas fa-download"></i> Download PDF Report
+                        </button>
+                        <div id="downloadStatus" class="mt-2" style="display:none; font-size: 0.85rem; color: #0369a1;">
+                        </div>
                     </div>
                 </div>
 
@@ -312,21 +542,13 @@
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Phone <span class="required">*</span></label>
-                                <input type="text"
-                                class="form-control"
-                                id="patientPhone"
-                                maxlength="10"
-                                pattern="[6-9][0-9]{9}"
-                                placeholder="Enter 10-digit mobile number"
-                                required>
+                                <input type="text" class="form-control" id="patientPhone" maxlength="10"
+                                    pattern="[6-9][0-9]{9}" placeholder="Enter 10-digit mobile number" required>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Preferred Doctor <span class="required">*</span></label>
-                                <select class="form-select" id="doctorName" required>
-                                    <option value="">Select Doctor</option>
-                                    <option value="Dr. Sarah Johnson">Dr. Sarah Johnson - Diabetologist</option>
-                                    <option value="Dr. Lisa Anderson">Dr. Lisa Anderson - Endocrinologist</option>
-                                    <option value="Dr. James Miller">Dr. James Miller - Diabetes Specialist</option>
+                                <select class="form-select" id="doctorSelect" required>
+                                    <option value="">Loading doctors...</option>
                                 </select>
                             </div>
                         </div>
@@ -336,21 +558,18 @@
                                 <input type="date" class="form-control" id="appointmentDate" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Preferred Time <span class="required">*</span></label>
-                                <select class="form-select" id="appointmentTime" required>
-                                    <option value="">Select Time</option>
-                                    <option value="09:00">09:00 AM</option>
-                                    <option value="10:00">10:00 AM</option>
-                                    <option value="11:00">11:00 AM</option>
-                                    <option value="14:00">02:00 PM</option>
-                                    <option value="15:00">03:00 PM</option>
-                                    <option value="16:00">04:00 PM</option>
+                                <label class="form-label">Available Time Slots <span class="required">*</span></label>
+                                <select class="form-select" id="appointmentTime" required disabled>
+                                    <option value="">Select doctor and date first</option>
                                 </select>
+                                <div class="input-info">Available slots will appear after selecting doctor and date
+                                </div>
                             </div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Additional Notes</label>
-                            <textarea class="form-control" id="appointmentNotes" rows="3" placeholder="Any specific concerns or symptoms..."></textarea>
+                            <textarea class="form-control" id="appointmentNotes" rows="3"
+                                placeholder="Any specific concerns or symptoms..."></textarea>
                         </div>
                         <button type="submit" class="btn-book w-100">
                             <i class="fas fa-check-circle"></i> Confirm Appointment
@@ -361,27 +580,50 @@
         </div>
     </div>
 
+    <script src="js/auth-guard.js"></script>
+    <script src="js/doctor-recommendations.js"></script>
+    <script src="js/booking-utils.js"></script>
     <script>
-        const API_URL = 'http://localhost:5000/api';
+        const user = AarogyaAuth.requirePatient();  // redirects to patient-login.html if not authenticated
         const token = localStorage.getItem('token');
-        const user = JSON.parse(localStorage.getItem('user') || '{}');
         let predictionId = null;
 
-        if (!token) window.location.href = 'login.html';
+        // NOTE: API_URL is already declared in booking-utils.js — do NOT redeclare here.
+        // Using the global API_URL from booking-utils.js
 
-        if (user.full_name) {
-            document.addEventListener('DOMContentLoaded', () => {
-                document.getElementById('patientName').value = user.full_name;
-                document.getElementById('patientEmail').value = user.email || '';
-            });
-        }
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Pre-fill appointment name/email if user info is available
+            if (user && user.full_name) {
+                const nameEl = document.getElementById('patientName');
+                const emailEl = document.getElementById('patientEmail');
+                if (nameEl) nameEl.value = user.full_name;
+                if (emailEl) emailEl.value = user.email || '';
+            }
 
-        document.addEventListener('DOMContentLoaded', () => {
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('appointmentDate').setAttribute('min', today);
-        });
 
-        document.getElementById('diabetesForm').addEventListener('submit', async (e) => {
+            // Load doctors dynamically
+            const doctorSelect = document.getElementById('doctorSelect');
+            await loadDoctors(doctorSelect, 'diabetologist');
+
+            // Add event listener for doctor selection
+            doctorSelect.addEventListener('change', () => {
+                const dateInput = document.getElementById('appointmentDate');
+                if (doctorSelect.value && dateInput.value) {
+                    loadAvailableSlots(doctorSelect.value, dateInput.value, document.getElementById('appointmentTime'));
+                }
+            });
+
+            // Add event listener for date selection
+            document.getElementById('appointmentDate').addEventListener('change', () => {
+                if (doctorSelect.value) {
+                    loadAvailableSlots(doctorSelect.value, document.getElementById('appointmentDate').value, document.getElementById('appointmentTime'));
+                }
+            });
+
+            // ── Prediction Form Submit ──────────────────────────────────────────────
+            document.getElementById('diabetesForm').addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const formData = {
@@ -432,7 +674,9 @@
                 predictSpinner.style.display = 'none';
                 loadingOverlay.classList.remove('show');
             }
-        });
+            }); // end diabetesForm submit
+
+        }); // end DOMContentLoaded
 
         function displayResult(data) {
             const resultCard = document.getElementById('resultCard');
@@ -465,12 +709,53 @@
                 confidenceText.textContent = `Confidence: ${confidence}%`;
             }, 100);
 
-            recommendationsList.innerHTML = data.recommendations.map(rec => 
+            recommendationsList.innerHTML = data.recommendations.map(rec =>
                 `<li><i class="fas fa-check-circle"></i> ${rec}</li>`
             ).join('');
 
             resultCard.classList.add('show');
             resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function downloadReport() {
+            if (!predictionId) {
+                alert('Please run a prediction first before downloading the report.');
+                return;
+            }
+            const btn = document.getElementById('downloadReportBtn');
+            const status = document.getElementById('downloadStatus');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
+            status.style.display = 'block';
+            status.textContent = 'Preparing your health report...';
+            try {
+                const response = await fetch(`${API_URL}/predictions/${predictionId}/report`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.error || 'Failed to generate report');
+                }
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `AarogyaAI_diabetes_report_${predictionId}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                status.textContent = '✅ Report downloaded successfully!';
+                status.style.color = '#16a34a';
+            } catch (error) {
+                console.error('Report download error:', error);
+                status.textContent = '❌ ' + error.message;
+                status.style.color = '#dc2626';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-download"></i> Download PDF Report';
+            }
         }
 
         function showAppointmentForm() {
@@ -479,12 +764,17 @@
             appointmentForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
+        document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('bookingForm').addEventListener('submit', async (e) => {
             e.preventDefault();
 
+            const doctorSelect = document.getElementById('doctorSelect');
+            const selectedOption = doctorSelect.options[doctorSelect.selectedIndex];
+
             const appointmentData = {
-                doctor_name: document.getElementById('doctorName').value,
-                specialization: 'Diabetologist',
+                doctor_id: parseInt(doctorSelect.value),
+                doctor_name: selectedOption.dataset.doctorName,
+                specialization: selectedOption.dataset.specialization,
                 appointment_date: document.getElementById('appointmentDate').value,
                 appointment_time: document.getElementById('appointmentTime').value,
                 notes: document.getElementById('appointmentNotes').value,
@@ -514,7 +804,9 @@
                 console.error('Appointment booking error:', error);
                 alert('Connection error. Please try again.');
             }
-        });
+        }); // end bookingForm submit
+        }); // end DOMContentLoaded for bookingForm
     </script>
 </body>
+
 </html>

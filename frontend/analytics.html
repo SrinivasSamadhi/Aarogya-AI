@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - AarogyaAI</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, rgba(118, 139, 231, 0.45) 0%, rgba(215, 184, 245, 0.45) 100%),
+                url('images/background.jpg') center/cover no-repeat fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .chart-header h4 {
+            color: #2c3e50;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+    </style>
+    <script src="js/auth-guard.js"></script>
+</head>
+
+<body>
+    <!-- Auth check runs immediately before page renders -->
+    <script>AarogyaAuth.requirePatient();</script>
+    <!-- Navbar -->
+    <div class="navbar-custom">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="mb-0">
+                    <i class="fas fa-chart-line"></i> Analytics Dashboard
+                </h3>
+            </div>
+            <div class="user-info d-flex align-items-center">
+                <span class="me-3" id="userDisplay"></span>
+                <button class="btn btn-sm btn-primary me-2" onclick="window.location.href='dashboard.html'">
+                    <i class="fas fa-arrow-left"></i> Back Dashboard
+                </button>
+                <button class="btn btn-sm btn-danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <!-- Filters -->
+        <div class="filter-section">
+            <div class="row align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fas fa-calendar-alt"></i> Time Period</label>
+                    <select class="form-select" id="timePeriod" onchange="loadAnalytics()">
+                        <option value="7">Last 7 Days</option>
+                        <option value="30" selected>Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary w-100" onclick="loadAnalytics()">
+                        <i class="fas fa-sync"></i> Refresh Data
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards Row -->
+        <div class="row" id="statsRow">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h6 class="text-muted mb-1">Total Predictions</h6>
+                    <h2 class="mb-0" id="totalPredictions"><span class="loading-spinner"><span
+                                class="spinner-border spinner-border-sm"></span></span></h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white;">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h6 class=" text-muted mb-1">Positive Cases</h6>
+                    <h2 class="mb-0" id="positiveCases"><span class="loading-spinner"><span
+                                class="spinner-border spinner-border-sm"></span></span></h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white;">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h6 class="text-muted mb-1">Appointments</h6>
+                    <h2 class="mb-0" id="totalAppointments"><span class="loading-spinner"><span
+                                class="spinner-border spinner-border-sm"></span></span></h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b, #38f9d7); color: white;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h6 class="text-muted mb-1">Risk Reduction</h6>
+                    <h2 class="mb-0" id="riskReduction">--</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h4><i class="fas fa-chart-line"></i> Prediction Trends</h4>
+                        <p class="text-muted mb-0">Daily prediction count over selected period</p>
+                    </div>
+                    <canvas id="trendsChart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h4><i class="fas fa-chart-pie"></i> Disease Distribution</h4>
+                        <p class="text-muted mb-0">Prediction breakdown by disease type</p>
+                    </div>
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h4><i class="fas fa-users"></i> Age Group Analysis</h4>
+                        <p class="text-muted mb-0">Risk distribution across age groups</p>
+                    </div>
+                    <canvas id="ageChart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h4><i class="fas fa-calendar-alt"></i> Appointment Status</h4>
+                        <p class="text-muted mb-0">Appointment breakdown by status</p>
+                    </div>
+                    <canvas id="appointmentChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        // Charts instances
+        let trendsChart, distributionChart, ageChart, appointmentChart;
+
+        // Check authentication
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+
+        // Display user info
+        document.getElementById('userDisplay').textContent = `Welcome, ${user.full_name}`;
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // Load all analytics
+        async function loadAnalytics() {
+            const days = document.getElementById('timePeriod').value;
+
+            try {
+                // Load prediction analytics
+                await loadPredictionAnalytics(days);
+
+                // Load appointment analytics
+                await loadAppointmentAnalytics();
+
+                // Load demographic analytics
+                await loadDemographicAnalytics();
+
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                alert('Failed to load analytics. Please make sure the server is running.');
+            }
+        }
+
+        async function loadPredictionAnalytics(days) {
+            const response = await fetch(`${API_URL}/analytics/predictions?days=${days}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                updateStatsCards(data);
+                createTrendsChart(data.trends);
+                createDistributionChart(data.distribution);
+            }
+        }
+
+        async function loadAppointmentAnalytics() {
+            const response = await fetch(`${API_URL}/analytics/appointments`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                createAppointmentChart(data.analytics.status_distribution);
+                updateAppointmentStats(data.analytics);
+            }
+        }
+
+        async function loadDemographicAnalytics() {
+            const response = await fetch(`${API_URL}/analytics/demographics`);
+            const data = await response.json();
+
+            if (data.success) {
+                createAgeChart(data.demographics.age_groups);
+            }
+        }
+
+        function updateStatsCards(data) {
+            const totalPositive = data.trends.reduce((sum, t) => sum + t.positive, 0);
+            const totalNegative = data.trends.reduce((sum, t) => sum + t.negative, 0);
+            const total = totalPositive + totalNegative;
+
+            document.getElementById('totalPredictions').textContent = total;
+            document.getElementById('positiveCases').textContent = totalPositive;
+
+            // Calculate risk reduction percentage
+            const riskReduction = total > 0 ? ((totalNegative / total) * 100).toFixed(1) + '%' : '--';
+            document.getElementById('riskReduction').textContent = riskReduction;
+        }
+
+        function updateAppointmentStats(analytics) {
+            const total = analytics.status_distribution.reduce((sum, s) => sum + s.count, 0);
+            document.getElementById('totalAppointments').textContent = total;
+        }
+
+        function createTrendsChart(trends) {
+            const ctx = document.getElementById('trendsChart').getContext('2d');
+
+            if (trendsChart) trendsChart.destroy();
+
+            trendsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: trends.map(t => t.date),
+                    datasets: [
+                        {
+                            label: 'Positive',
+                            data: trends.map(t => t.positive),
+                            borderColor: 'rgb(231, 76, 60)',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Negative',
+                            data: trends.map(t => t.negative),
+                            borderColor: 'rgb(39, 174, 96)',
+                            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        title: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function createDistributionChart(distribution) {
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+
+            if (distributionChart) distributionChart.destroy();
+
+            const colors = [
+                'rgba(231, 76, 60, 0.8)',
+                'rgba(52, 152, 219, 0.8)',
+                'rgba(155, 89, 182, 0.8)',
+                'rgba(241, 196, 15, 0.8)'
+            ];
+
+            distributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: distribution.map(d => d.disease.charAt(0).toUpperCase() + d.disease.slice(1)),
+                    datasets: [{
+                        data: distribution.map(d => d.count),
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: 'white'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function createAgeChart(ageGroups) {
+            const ctx = document.getElementById('ageChart').getContext('2d');
+
+            if (ageChart) ageChart.destroy();
+
+            ageChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ageGroups.map(g => g.age_group),
+                    datasets: [
+                        {
+                            label: 'Positive',
+                            data: ageGroups.map(g => g.positive),
+                            backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                            borderWidth: 0
+                        },
+                        {
+                            label: 'Negative',
+                            data: ageGroups.map(g => g.negative),
+                            backgroundColor: 'rgba(39, 174, 96, 0.7)',
+                            borderWidth: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function createAppointmentChart(statusData) {
+            const ctx = document.getElementById('appointmentChart').getContext('2d');
+
+            if (appointmentChart) appointmentChart.destroy();
+
+            const colorMap = {
+                'pending': 'rgba(241, 196, 15, 0.8)',
+                'approved': 'rgba(39, 174, 96, 0.8)',
+                'rejected': 'rgba(231, 76, 60, 0.8)'
+            };
+
+            appointmentChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: statusData.map(s => s.status.charAt(0).toUpperCase() + s.status.slice(1)),
+                    datasets: [{
+                        data: statusData.map(s => s.count),
+                        backgroundColor: statusData.map(s => colorMap[s.status] || 'rgba(149, 165, 166, 0.8)'),
+                        borderWidth: 2,
+                        borderColor: 'white'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // Load analytics on page load
+        loadAnalytics();
+    </script>
+    <script src="js/notifications.js"></script>
+</body>
+
+</html>

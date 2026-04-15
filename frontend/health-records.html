@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Health Records - AarogyaAI</title>
+    <meta name="description"
+        content="Securely upload and manage your health records, lab reports, prescriptions and medical documents on AarogyaAI." />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                linear-gradient(135deg, rgba(14, 165, 233, .15) 0%, rgba(99, 102, 241, .15) 100%),
+                #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ── Navbar ─────────────────────────────────────────── */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+            padding: .9rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #2E86AB !important;
+        }
+
+        .navbar-brand i {
+            margin-right: .4rem;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #0ea5e9, #0369a1);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: .5rem 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .25s;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-3px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, .4);
+        }
+
+        /* ── Page header ────────────────────────────────────── */
+        .page-header {
+            background: linear-gradient(135deg, #0ea5e9, #0369a1);
+            color: #fff;
+            padding: 2.5rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            opacity: .9;
+            margin-top: .5rem;
+        }
+
+        /* ── Upload card ────────────────────────────────────── */
+        .upload-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-card h5 {
+            font-weight: 700;
+            color: #0369a1;
+            margin-bottom: 1.2rem;
+        }
+
+        .drop-zone {
+            border: 2.5px dashed #0ea5e9;
+            border-radius: 14px;
+            padding: 2.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all .25s;
+            background: #f0f9ff;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            background: #e0f2fe;
+            border-color: #0369a1;
+        }
+
+        .drop-zone i {
+            font-size: 3rem;
+            color: #0ea5e9;
+            margin-bottom: .8rem;
+        }
+
+        .drop-zone p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .drop-zone small {
+            color: #94a3b8;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            padding: .7rem 1rem;
+            transition: border .25s;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 .2rem rgba(14, 165, 233, .2);
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, #0ea5e9, #0369a1);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: .75rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            transition: all .25s;
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(14, 165, 233, .4);
+        }
+
+        .btn-upload:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ── Progress ────────────────────────────────────────── */
+        .upload-progress {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 10px;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #0ea5e9, #0369a1);
+            transition: width .3s;
+        }
+
+        /* ── Records list ────────────────────────────────────── */
+        .records-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
+            padding: 2rem;
+        }
+
+        .records-card h5 {
+            font-weight: 700;
+            color: #0369a1;
+            margin-bottom: 1.2rem;
+        }
+
+        .filter-bar {
+            margin-bottom: 1.2rem;
+        }
+
+        .filter-btn {
+            border: none;
+            border-radius: 20px;
+            padding: .4rem 1rem;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f1f5f9;
+            color: #64748b;
+            transition: .2s;
+            margin: .2rem;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #0ea5e9;
+            color: #fff;
+        }
+
+        .record-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: .8rem;
+            transition: all .2s;
+        }
+
+        .record-item:hover {
+            border-color: #0ea5e9;
+            box-shadow: 0 2px 10px rgba(14, 165, 233, .1);
+        }
+
+        .record-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .icon-pdf {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .icon-img {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .icon-doc {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .icon-other {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .record-info {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .record-name {
+            font-weight: 600;
+            color: #1e293b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .record-meta {
+            font-size: .8rem;
+            color: #94a3b8;
+            margin-top: .2rem;
+        }
+
+        .record-category {
+            display: inline-block;
+            padding: .15rem .6rem;
+            border-radius: 10px;
+            font-size: .75rem;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: #0369a1;
+            margin-right: .4rem;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: .5rem;
+            flex-shrink: 0;
+        }
+
+        .btn-dl {
+            background: #0ea5e9;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: .4rem .9rem;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-dl:hover {
+            background: #0369a1;
+        }
+
+        .btn-rm {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 8px;
+            padding: .4rem .9rem;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-rm:hover {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 0;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ── Stats bar ───────────────────────────────────────── */
+        .stats-bar {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+
+        .stat-pill {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 20px;
+            padding: .4rem 1rem;
+            font-size: .85rem;
+            color: #0369a1;
+            font-weight: 600;
+        }
+
+        /* ── Alerts ──────────────────────────────────────────── */
+        #uploadMsg {
+            display: none;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        @media(max-width:576px) {
+            .record-item {
+                flex-wrap: wrap;
+            }
+
+            .record-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand" href="#"><i class="fas fa-heartbeat"></i> AarogyaAI</a>
+            <button class="back-btn" onclick="window.location.href='patient-dashboard.html'">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </button>
+        </div>
+    </nav>
+
+    <!-- Page header -->
+    <div class="page-header">
+        <div class="container">
+            <h1><i class="fas fa-file-medical me-2"></i>My Health Records</h1>
+            <p>Securely upload, organise, and download your medical documents</p>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <div class="row">
+
+            <!-- ── Upload panel ── -->
+            <div class="col-lg-5 mb-4">
+                <div class="upload-card">
+                    <h5><i class="fas fa-cloud-upload-alt me-2"></i>Upload a Document</h5>
+
+                    <!-- Drop zone -->
+                    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-file-medical-alt d-block mb-2"></i>
+                        <p class="fw-600">Drag &amp; drop a file here, or click to browse</p>
+                        <small>Supported: PDF, JPG, PNG, DOC, DOCX, TXT, CSV, XLSX &nbsp;|&nbsp; Max 10 MB</small>
+                    </div>
+                    <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xlsx">
+
+                    <div id="selectedFile" class="mt-2" style="display:none; font-size:.9rem; color:#0369a1;">
+                        <i class="fas fa-paperclip"></i> <span id="selectedFileName"></span>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="recordCategory">
+                            <option value="general">General</option>
+                            <option value="lab_report">Lab Report</option>
+                            <option value="prescription">Prescription</option>
+                            <option value="xray">X-Ray / Scan</option>
+                            <option value="discharge_summary">Discharge Summary</option>
+                            <option value="vaccination">Vaccination Record</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Description <small class="text-muted">(optional)</small></label>
+                        <input type="text" class="form-control" id="recordDescription"
+                            placeholder="e.g. Blood test results – Jan 2026" maxlength="200">
+                    </div>
+
+                    <div class="upload-progress" id="uploadProgress">
+                        <div class="progress mt-2">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar"
+                                style="width:0%"></div>
+                        </div>
+                        <small class="text-muted mt-1 d-block" id="progressText">Uploading…</small>
+                    </div>
+
+                    <div id="uploadMsg" class="alert mt-3"></div>
+
+                    <button class="btn-upload mt-3" id="uploadBtn" onclick="uploadFile()">
+                        <i class="fas fa-upload me-2"></i>Upload Record
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Records list ── -->
+            <div class="col-lg-7 mb-4">
+                <div class="records-card">
+                    <h5><i class="fas fa-folder-open me-2"></i>Uploaded Records</h5>
+
+                    <!-- Stats -->
+                    <div class="stats-bar" id="statsBar"></div>
+
+                    <!-- Filters -->
+                    <div class="filter-bar">
+                        <button class="filter-btn active" onclick="filterRecords('all', this)">All</button>
+                        <button class="filter-btn" onclick="filterRecords('lab_report', this)">Lab Reports</button>
+                        <button class="filter-btn" onclick="filterRecords('prescription', this)">Prescriptions</button>
+                        <button class="filter-btn" onclick="filterRecords('xray', this)">X-Rays</button>
+                        <button class="filter-btn" onclick="filterRecords('other', this)">Other</button>
+                    </div>
+
+                    <div id="recordsList">
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open d-block"></i>
+                            <p>Loading records…</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/auth-guard.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = `${window.location.origin}/api`;
+        const _authUser = AarogyaAuth.requirePatient(); // redirects to patient-login.html if not valid
+        const token = localStorage.getItem('token');
+        let allRecords = [];
+        let currentFilter = 'all';
+
+        // ── Drag-and-drop ────────────────────────────────────────
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const f = e.dataTransfer.files[0];
+            if (f) setSelectedFile(f);
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) setSelectedFile(fileInput.files[0]);
+        });
+
+        function setSelectedFile(file) {
+            fileInput._selectedFile = file;
+            document.getElementById('selectedFileName').textContent = `${file.name} (${formatSize(file.size)})`;
+            document.getElementById('selectedFile').style.display = 'block';
+        }
+
+        // ── Upload ────────────────────────────────────────────────
+        async function uploadFile() {
+            const file = fileInput._selectedFile || fileInput.files[0];
+            if (!file) { showMsg('Please select a file first.', 'warning'); return; }
+
+            const MAX_MB = 10 * 1024 * 1024;
+            if (file.size > MAX_MB) { showMsg('File too large. Max 10 MB.', 'danger'); return; }
+
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Uploading…';
+
+            const progress = document.getElementById('uploadProgress');
+            const progressBar = document.getElementById('progressBar');
+            const progressTxt = document.getElementById('progressText');
+            progress.style.display = 'block';
+            progressBar.style.width = '30%';
+            progressTxt.textContent = 'Uploading…';
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('category', document.getElementById('recordCategory').value);
+            formData.append('description', document.getElementById('recordDescription').value);
+
+            try {
+                progressBar.style.width = '60%';
+                const res = await fetch(`${API_URL}/health-records/upload`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData,
+                });
+                progressBar.style.width = '100%';
+                const data = await res.json();
+                if (data.success) {
+                    showMsg('✅ File uploaded successfully!', 'success');
+                    document.getElementById('recordDescription').value = '';
+                    document.getElementById('selectedFile').style.display = 'none';
+                    fileInput._selectedFile = null;
+                    fileInput.value = '';
+                    loadRecords();
+                } else {
+                    showMsg('❌ ' + (data.error || 'Upload failed'), 'danger');
+                }
+            } catch (err) {
+                showMsg('❌ Connection error. Is the server running?', 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-upload me-2"></i>Upload Record';
+                setTimeout(() => { progress.style.display = 'none'; progressBar.style.width = '0%'; }, 1500);
+            }
+        }
+
+        // ── Load records ─────────────────────────────────────────
+        async function loadRecords() {
+            try {
+                const res = await fetch(`${API_URL}/health-records`, {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                });
+                const data = await res.json();
+                if (data.success) {
+                    allRecords = data.records;
+                    updateStats();
+                    renderRecords(allRecords, currentFilter);
+                } else {
+                    showError('Failed to load records.');
+                }
+            } catch {
+                showError('Connection error.');
+            }
+        }
+
+        function updateStats() {
+            const bar = document.getElementById('statsBar');
+            const total = allRecords.length;
+            const size = allRecords.reduce((s, r) => s + r.file_size, 0);
+            bar.innerHTML = `
+      <span class="stat-pill"><i class="fas fa-file me-1"></i>${total} record${total !== 1 ? 's' : ''}</span>
+      <span class="stat-pill"><i class="fas fa-hdd me-1"></i>${formatSize(size)} used</span>
+    `;
+        }
+
+        function filterRecords(cat, btn) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderRecords(allRecords, cat);
+        }
+
+        function renderRecords(records, filter) {
+            const list = document.getElementById('recordsList');
+            const filtered = filter === 'all' ? records : records.filter(r => r.category === filter);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-folder-open d-block"></i>
+          <p>${filter === 'all' ? 'No records yet. Upload your first document!' : 'No records in this category.'}</p>
+        </div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(rec => {
+                const catLabel = rec.category?.replace(/_/g, ' ') || 'General';
+                return `
+        <div class="record-item">
+          <div class="record-icon ${iconClass(rec.file_type)}">${fileIcon(rec.file_type)}</div>
+          <div class="record-info">
+            <div class="record-name" title="${esc(rec.original_filename)}">${esc(rec.original_filename)}</div>
+            <div class="record-meta">
+              <span class="record-category">${esc(catLabel)}</span>
+              ${rec.description ? `<span>${esc(rec.description)}</span> &bull; ` : ''}
+              ${formatSize(rec.file_size)} &bull; ${formatDate(rec.uploaded_at)}
+            </div>
+          </div>
+          <div class="record-actions">
+            <button class="btn-dl" onclick="downloadRecord(${rec.id}, '${esc(rec.original_filename)}')">
+              <i class="fas fa-download"></i>
+            </button>
+            <button class="btn-rm" onclick="deleteRecord(${rec.id})">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>`;
+            }).join('');
+        }
+
+        async function downloadRecord(id, name) {
+            try {
+                const res = await fetch(`${API_URL}/health-records/${id}/download`, {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                });
+                if (!res.ok) { alert('Download failed.'); return; }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = name;
+                document.body.appendChild(a); a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch { alert('Download error.'); }
+        }
+
+        async function deleteRecord(id) {
+            if (!confirm('Are you sure you want to delete this record? This cannot be undone.')) return;
+            try {
+                const res = await fetch(`${API_URL}/health-records/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                });
+                const data = await res.json();
+                if (data.success) loadRecords();
+                else alert('Delete failed: ' + (data.error || 'Unknown error'));
+            } catch { alert('Delete error.'); }
+        }
+
+        // ── Helpers ───────────────────────────────────────────────
+        function iconClass(type) {
+            if (!type) return 'icon-other';
+            const t = type.toUpperCase();
+            if (t === 'PDF') return 'icon-pdf';
+            if (['JPG', 'JPEG', 'PNG', 'GIF'].includes(t)) return 'icon-img';
+            if (['DOC', 'DOCX', 'TXT', 'CSV', 'XLSX'].includes(t)) return 'icon-doc';
+            return 'icon-other';
+        }
+        function fileIcon(type) {
+            if (!type) return '<i class="fas fa-file"></i>';
+            const t = type.toUpperCase();
+            if (t === 'PDF') return '<i class="fas fa-file-pdf"></i>';
+            if (['JPG', 'JPEG', 'PNG', 'GIF'].includes(t)) return '<i class="fas fa-file-image"></i>';
+            if (['DOC', 'DOCX'].includes(t)) return '<i class="fas fa-file-word"></i>';
+            if (t === 'XLSX' || t === 'CSV') return '<i class="fas fa-file-excel"></i>';
+            return '<i class="fas fa-file"></i>';
+        }
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        function formatDate(ts) {
+            if (!ts) return '';
+            return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function esc(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function showMsg(msg, type) {
+            const el = document.getElementById('uploadMsg');
+            el.className = `alert alert-${type}`;
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 4000);
+        }
+        function showError(msg) {
+            document.getElementById('recordsList').innerHTML = `<p class="text-center text-danger">${msg}</p>`;
+        }
+
+        // ── Init ──────────────────────────────────────────────────
+        loadRecords();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Prescriptions – AarogyaAI</title>
+  <meta name="description" content="View your doctor-issued prescriptions on AarogyaAI." />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="js/auth-guard.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea22 0%, #764ba222 100%), #f0f4ff;
+      min-height: 100vh;
+      color: #2c3e50;
+    }
+
+    /* ── Navbar ── */
+    .topbar {
+      background: white;
+      box-shadow: 0 2px 16px rgba(102,126,234,.12);
+      padding: .9rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-brand { font-size: 1.25rem; font-weight: 700; color: #667eea; text-decoration: none; }
+    .topbar-brand i { margin-right: .4rem; }
+
+    .topbar-actions { display: flex; gap: .75rem; align-items: center; }
+
+    /* ── Page Header ── */
+    .page-header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 2.5rem 2rem 2rem;
+      border-radius: 0 0 24px 24px;
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 { font-size: 1.8rem; font-weight: 700; }
+    .page-header p   { opacity: .85; margin: .3rem 0 0; }
+
+    /* ── Prescription Card ── */
+    .rx-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(102,126,234,.1);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .rx-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(102,126,234,.18);
+    }
+
+    .rx-card-header {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .rx-id { font-size: .75rem; opacity: .75; }
+    .rx-date { font-size: .8rem; opacity: .85; }
+
+    .rx-card-body { padding: 1.5rem; }
+
+    .rx-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; }
+    .rx-meta-item { display: flex; flex-direction: column; }
+    .rx-meta-item label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: #8e9bae; font-weight: 600; }
+    .rx-meta-item span  { font-weight: 600; color: #2c3e50; margin-top: .1rem; }
+
+    /* Medicine table */
+    .med-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .med-table thead th {
+      background: #f6f8ff;
+      color: #667eea;
+      font-weight: 600;
+      padding: .6rem 1rem;
+      text-align: left;
+      border-bottom: 2px solid #e8ecff;
+    }
+    .med-table tbody td { padding: .6rem 1rem; border-bottom: 1px solid #f0f2f8; }
+    .med-table tbody tr:last-child td { border-bottom: none; }
+    .med-table tbody tr:hover td { background: #f9fafe; }
+
+    .med-name { font-weight: 600; color: #2c3e50; }
+    .med-dosage { font-size: .8rem; color: #667eea; font-weight: 500; }
+
+    .notes-box {
+      background: #f9fafe;
+      border-left: 4px solid #667eea;
+      border-radius: 0 8px 8px 0;
+      padding: .9rem 1.2rem;
+      margin-top: 1rem;
+      font-size: .9rem;
+      color: #555;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: #9fb3c8;
+    }
+    .empty-state i { font-size: 4rem; margin-bottom: 1rem; opacity: .4; }
+    .empty-state h4 { font-weight: 600; color: #7a8fa6; }
+
+    #loader {
+      position: fixed; inset: 0;
+      background: rgba(255,255,255,.9);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+      transition: opacity .3s;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner-border text-primary" style="width:3rem;height:3rem;" role="status"></div>
+  </div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a class="topbar-brand" href="patient-dashboard.html">
+      <i class="fas fa-heartbeat"></i> AarogyaAI
+    </a>
+    <div class="topbar-actions">
+      <a href="patient-dashboard.html" class="btn btn-sm btn-outline-primary">
+        <i class="fas fa-arrow-left me-1"></i> Dashboard
+      </a>
+      <button class="btn btn-sm btn-danger" onclick="AarogyaAuth.logout()">
+        <i class="fas fa-sign-out-alt me-1"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <h1><i class="fas fa-prescription-bottle-alt me-2"></i>My Prescriptions</h1>
+      <p>Doctor-issued prescriptions from your approved appointments.</p>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="container pb-5">
+    <div id="rxList">
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth-guard.js"></script>
+  <script>
+    AarogyaAuth.requirePatient();
+
+    const API = `${window.location.origin}/api`;
+    const token = localStorage.getItem('token');
+
+    async function loadPrescriptions() {
+      const loader = document.getElementById('loader');
+      try {
+        const res  = await fetch(`${API}/prescriptions/my`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        loader.classList.add('hidden');
+
+        if (!data.success || !data.prescriptions?.length) {
+          document.getElementById('rxList').innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-prescription-bottle-alt"></i>
+              <h4>No Prescriptions Yet</h4>
+              <p class="text-muted">Prescriptions will appear here after your doctor updates an approved appointment.</p>
+              <a href="patient-dashboard.html" class="btn btn-primary mt-3">Go to Dashboard</a>
+            </div>`;
+          return;
+        }
+
+        document.getElementById('rxList').innerHTML = data.prescriptions.map(rx => renderRx(rx)).join('');
+      } catch (e) {
+        loader.classList.add('hidden');
+        document.getElementById('rxList').innerHTML = `
+          <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            Could not load prescriptions. Make sure the server is running.
+          </div>`;
+      }
+    }
+
+    function renderRx(rx) {
+      const meds = (() => {
+        if (Array.isArray(rx.medicines)) return rx.medicines;
+        try { return JSON.parse(rx.medicines || '[]'); } catch { return []; }
+      })();
+
+      const date = rx.created_at
+        ? new Date(rx.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })
+        : '—';
+
+      const medsRows = meds.length
+        ? meds.map(m => `
+            <tr>
+              <td><span class="med-name">${m.name || '—'}</span></td>
+              <td><span class="med-dosage">${m.dosage || '—'}</span></td>
+              <td>${m.frequency || '—'}</td>
+              <td>${m.duration || '—'}</td>
+              <td>${m.instructions || '—'}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="5" class="text-muted text-center py-3">No medicines listed.</td></tr>`;
+
+      return `
+        <div class="rx-card">
+          <div class="rx-card-header">
+            <div>
+              <i class="fas fa-prescription-bottle-alt me-2"></i>
+              <strong>Prescription</strong>
+              <span class="rx-id ms-2">#${rx.id || '—'}</span>
+            </div>
+            <span class="rx-date"><i class="fas fa-calendar me-1"></i>${date}</span>
+          </div>
+          <div class="rx-card-body">
+            <div class="rx-meta">
+              <div class="rx-meta-item">
+                <label>Doctor</label>
+                <span>${rx.doctor_name || 'Dr. ' + (rx.doctor_id || '—')}</span>
+              </div>
+              <div class="rx-meta-item">
+                <label>Appointment</label>
+                <span>#${rx.appointment_id || '—'}</span>
+              </div>
+              ${rx.diagnosis ? `<div class="rx-meta-item"><label>Diagnosis</label><span>${rx.diagnosis}</span></div>` : ''}
+            </div>
+
+            <h6 class="fw-semibold mb-2" style="color:#667eea;">
+              <i class="fas fa-pills me-2"></i>Medicines
+            </h6>
+            <div class="table-responsive">
+              <table class="med-table">
+                <thead>
+                  <tr>
+                    <th>Medicine</th>
+                    <th>Dosage</th>
+                    <th>Frequency</th>
+                    <th>Duration</th>
+                    <th>Instructions</th>
+                  </tr>
+                </thead>
+                <tbody>${medsRows}</tbody>
+              </table>
+            </div>
+
+            ${rx.instructions ? `<div class="notes-box"><i class="fas fa-sticky-note me-2 text-primary"></i><strong>Doctor's Notes:</strong> ${rx.instructions}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    loadPrescriptions();
+  </script>
+  <script src="js/notifications.js"></script>
+</body>
+</html>

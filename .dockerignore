@@ -1,0 +1,17 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+backend/logs/
+backend/backups/
+backend/*.db
+!backend/medical_app.db
+backend/uploads/

@@ -188,7 +188,7 @@ class Database:
     
     # ---------------- DOCTOR SETUP ----------------
     def insert_sample_doctors(self):
-        """Insert sample doctors if DB is empty"""
+        """Insert sample doctors if DB is empty, and seed their availability"""
         conn = self.get_connection()
         cursor = conn.cursor()
         
@@ -212,9 +212,23 @@ class Database:
                                    specialization, qualification, experience_years)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ''', doctors)
-            
             conn.commit()
-        
+
+        # Seed Mon-Sat availability (9am-5pm, 30-min slots) for any doctor missing it
+        cursor.execute('SELECT id FROM doctors')
+        all_doctor_ids = [r[0] for r in cursor.fetchall()]
+        for doc_id in all_doctor_ids:
+            for day in range(6):  # 0=Mon … 5=Sat
+                try:
+                    cursor.execute('''
+                        INSERT INTO doctor_availability
+                            (doctor_id, day_of_week, start_time, end_time,
+                             slot_duration, max_appointments, is_available)
+                        VALUES (?, ?, '09:00', '17:00', 30, 1, 1)
+                    ''', (doc_id, day))
+                except Exception:
+                    pass  # Slot already exists — skip silently
+        conn.commit()
         conn.close()
     
     # ---------------- PATIENT AUTH ----------------
@@ -455,14 +469,14 @@ class Database:
         } for a in appointments]
 
     def get_doctor_appointments(self, doctor_id=None, status=None):
-        """Return doctor’s appointments list"""
+        """Return doctor's appointments list"""
         conn = self.get_connection()
         cursor = conn.cursor()
         query = '''
             SELECT a.id, u.full_name, u.email, u.phone, u.gender,
                    a.doctor_name, a.specialization, a.appointment_date, a.appointment_time,
                    a.status, a.notes, a.created_at,
-                   p.disease_type, p.prediction_result, p.confidence
+                   p.disease_type, p.prediction_result, p.confidence, u.id AS patient_id
             FROM appointments a
             JOIN users u ON a.user_id = u.id
             LEFT JOIN predictions p ON a.prediction_id = p.id
@@ -496,7 +510,8 @@ class Database:
             'created_at': apt[11],
             'disease_type': apt[12],
             'prediction_result': apt[13],
-            'confidence': apt[14]
+            'confidence': apt[14],
+            'patient_id': apt[15],
         } for apt in appointments]
 
     def get_doctor_appointments_by_username(self, username):
@@ -1090,16 +1105,24 @@ class Database:
             'uploaded_at': r[7],
         } for r in rows]
 
-    def get_health_record_by_id(self, record_id, user_id):
-        """Fetch a single record (scoped to user for security)."""
+    def get_health_record_by_id(self, record_id, user_id=None):
+        """Fetch a single record (scoped to user for security if user_id provided)."""
         conn = self.get_connection()
         cursor = conn.cursor()
-        cursor.execute('''
-            SELECT id, filename, original_filename, file_type, file_size,
-                   category, description, uploaded_at
-            FROM health_records
-            WHERE id = ? AND user_id = ?
-        ''', (record_id, user_id))
+        if user_id is not None:
+            cursor.execute('''
+                SELECT id, filename, original_filename, file_type, file_size,
+                       category, description, uploaded_at
+                FROM health_records
+                WHERE id = ? AND user_id = ?
+            ''', (record_id, user_id))
+        else:
+            cursor.execute('''
+                SELECT id, filename, original_filename, file_type, file_size,
+                       category, description, uploaded_at
+                FROM health_records
+                WHERE id = ?
+            ''', (record_id,))
         row = cursor.fetchone()
         conn.close()
         if not row:
@@ -1289,7 +1312,7 @@ class Database:
                 patient_id,
                 data.get('diagnosis', ''),
                 medicines_json,
-                data.get('instructions', ''),
+                data.get('notes', data.get('instructions', '')),
                 data.get('follow_up_date'),
             ))
             conn.commit()

@@ -1,5 +1,13 @@
 # backend/app.py
 import os
+import sys
+
+# Crucial fixes for scikit-learn/scipy crashes in Flask multi-threading
+os.environ['OMP_NUM_THREADS'] = '1'
+os.environ['MKL_NUM_THREADS'] = '1'
+os.environ['OPENBLAS_NUM_THREADS'] = '1'
+os.environ['FOR_DISABLE_CONSOLE_CTRL_HANDLER'] = '1'
+
 import joblib
 import traceback
 from datetime import datetime, timedelta
@@ -493,6 +501,7 @@ def predict_disease(disease):
         prediction = int(model.predict(X)[0])
         confidence = float(max(model.predict_proba(X)[0])) if hasattr(model, 'predict_proba') else 1.0
         result = 'Positive' if prediction == 1 else 'Negative'
+        msg = f"High risk of {disease} detected. Please consult a doctor." if prediction == 1 else f"Low risk of {disease} detected. Keep maintaining a healthy lifestyle."
 
         prediction_id = db.save_prediction(
             user_id=request.user_id,
@@ -506,6 +515,7 @@ def predict_disease(disease):
             'success': True,
             'prediction_id': prediction_id,
             'result': result,
+            'message': msg,
             'confidence': round(confidence, 3),
             'recommendations': get_recommendations(disease, prediction)
         })
@@ -1259,9 +1269,16 @@ def allowed_file(filename):
 def get_health_records():
     """List all health records for the logged-in patient."""
     try:
-        if request.role != 'patient':
-            return jsonify({'error': 'Only patients can access health records'}), 403
-        records = db.get_health_records(request.user_id)
+        if request.role == 'doctor':
+            patient_id = request.args.get('patient_id')
+            if not patient_id:
+                return jsonify({'error': 'patient_id required for doctors'}), 400
+            records = db.get_health_records(patient_id)
+        elif request.role == 'patient':
+            records = db.get_health_records(request.user_id)
+        else:
+            return jsonify({'error': 'Unauthorized'}), 403
+            
         return jsonify({'success': True, 'records': records})
     except Exception as e:
         app.logger.error(traceback.format_exc())
@@ -1331,10 +1348,12 @@ def upload_health_record():
 def download_health_record(record_id):
     """Download a specific health record file."""
     try:
-        if request.role != 'patient':
-            return jsonify({'error': 'Only patients can download health records'}), 403
-
-        record = db.get_health_record_by_id(record_id, request.user_id)
+        if request.role == 'patient':
+            record = db.get_health_record_by_id(record_id, request.user_id)
+        elif request.role == 'doctor':
+            record = db.get_health_record_by_id(record_id)
+        else:
+            return jsonify({'error': 'Unauthorized'}), 403
         if not record:
             return jsonify({'error': 'Record not found'}), 404
 
@@ -1483,12 +1502,12 @@ def create_prescription():
         if not medicines or len(medicines) == 0:
             return jsonify({'error': 'At least one medicine is required'}), 400
 
-        # Verify appointment belongs to this doctor
-        apt = db.get_appointment_by_id(apt_id) if hasattr(db, 'get_appointment_by_id') else None
+        # For doctors, use doctor_id (user_id is None in doctor JWT)
+        doctor_id = request.doctor_id or request.user_id
 
         rx_id = db.save_prescription(
             appointment_id=apt_id,
-            doctor_id=request.user_id,
+            doctor_id=doctor_id,
             patient_id=data.get('patient_id'),
             data=data
         )
@@ -1521,7 +1540,8 @@ def get_doctor_prescriptions():
     if request.role != 'doctor':
         return jsonify({'error': 'Doctors only'}), 403
     try:
-        rxs = db.get_doctor_prescriptions(request.user_id)
+        doctor_id = request.doctor_id or request.user_id
+        rxs = db.get_doctor_prescriptions(doctor_id)
         return jsonify({'success': True, 'prescriptions': rxs})
     except Exception as e:
         app.logger.error(traceback.format_exc())
@@ -1539,8 +1559,10 @@ def get_prescription_by_apt(apt_id):
         # Access control: only the patient or the doctor may view
         if request.role == 'patient' and rx['patient_id'] != request.user_id:
             return jsonify({'error': 'Unauthorized'}), 403
-        if request.role == 'doctor' and rx['doctor_id'] != request.user_id:
-            return jsonify({'error': 'Unauthorized'}), 403
+        if request.role == 'doctor':
+            doctor_id = request.doctor_id or request.user_id
+            if rx['doctor_id'] != doctor_id:
+                return jsonify({'error': 'Unauthorized'}), 403
         return jsonify({'success': True, 'prescription': rx})
     except Exception as e:
         app.logger.error(traceback.format_exc())
@@ -1718,11 +1740,13 @@ def send_chat_message(apt_id):
         if len(message) > 1000:
             return jsonify({'error': 'Message too long'}), 400
 
-        msg_id = db.save_message(apt_id, request.user_id, request.role, message)
+        # For doctors, user_id is None in JWT — use doctor_id instead
+        sender_id = request.user_id if request.role == 'patient' else (request.doctor_id or request.user_id)
+        msg_id = db.save_message(apt_id, sender_id, request.role, message)
         payload = {
             'id': msg_id,
             'sender_role': request.role,
-            'sender_id': request.user_id,
+            'sender_id': sender_id,
             'message': message,
             'sent_at': datetime.utcnow().isoformat(),
         }
@@ -1746,11 +1770,26 @@ def get_chat_history(apt_id):
 
 
 @app.route('/api/chat/<int:apt_id>/stream')
-@token_required
 def chat_stream(apt_id):
-    """SSE stream – pushes new messages to the client in real time."""
+    """SSE stream – pushes new messages to the client in real time.
+    EventSource cannot set custom headers, so we accept token via ?token= query param.
+    """
     from flask import Response, stream_with_context
     import json as _json
+
+    # Authenticate via query param (EventSource cannot send Authorization header)
+    token_val = request.args.get('token', '')
+    if not token_val:
+        # Fallback: try Authorization header
+        auth = request.headers.get('Authorization', '')
+        parts = auth.split()
+        token_val = parts[1] if len(parts) == 2 else ''
+    if not token_val:
+        return jsonify({'error': 'Unauthorized'}), 401
+    try:
+        jwt.decode(token_val, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    except jwt.InvalidTokenError:
+        return jsonify({'error': 'Invalid or expired token'}), 401
 
     def event_stream():
         q = queue.Queue(maxsize=50)

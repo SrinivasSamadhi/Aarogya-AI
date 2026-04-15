@@ -1,0 +1,373 @@
+F.........F.FF.FF......................F.......F........FF..........     [100%]
+================================== FAILURES ===================================
+____________________________ test_book_appointment ____________________________
+tests\test_appointments.py:32: in test_book_appointment
+    assert 'Missing field' in response.json['error']
+E   AssertionError: assert 'Missing field' in 'Missing or empty field: specialization'
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:05:54,763] INFO in app: [4c5f4bfc] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:05:55,225] INFO in app: [4c5f4bfc] Response: 200
+[2026-04-05 11:05:55,227] INFO in app: [50422ed1] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:05:55,848] INFO in app: [50422ed1] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [4c5f4bfc] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [4c5f4bfc] Response: 200
+INFO     app:app.py:78 [50422ed1] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [50422ed1] Response: 200
+---------------------------- Captured stdout call -----------------------------
+Error creating notification: table notifications has no column named recipient_type
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:05:55,853] INFO in app: [536d3d85] POST /api/appointments - IP: 127.0.0.1
+[2026-04-05 11:05:55,871] INFO in app: [536d3d85] Response: 200
+[2026-04-05 11:05:55,872] INFO in app: [f0f8ddb7] POST /api/appointments - IP: 127.0.0.1
+[2026-04-05 11:05:55,872] INFO in app: [f0f8ddb7] Response: 400
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [536d3d85] POST /api/appointments - IP: 127.0.0.1
+INFO     app:app.py:82 [536d3d85] Response: 200
+INFO     app:app.py:78 [f0f8ddb7] POST /api/appointments - IP: 127.0.0.1
+INFO     app:app.py:82 [f0f8ddb7] Response: 400
+____________ TestSendChatMessage.test_send_returns_success_or_404 _____________
+tests\test_chat.py:38: in test_send_returns_success_or_404
+    assert response.status_code in (200, 404)
+E   assert 500 in (200, 404)
+E    +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:09,608] INFO in app: [02996ccf] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:06:10,038] INFO in app: [02996ccf] Response: 200
+[2026-04-05 11:06:10,039] INFO in app: [ee63edc9] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:06:10,479] INFO in app: [ee63edc9] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [02996ccf] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [02996ccf] Response: 200
+INFO     app:app.py:78 [ee63edc9] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [ee63edc9] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:10,482] INFO in app: [2058f97b] POST /api/chat/99999/send - IP: 127.0.0.1
+[2026-04-05 11:06:10,488] ERROR in app: Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1711, in send_chat_message
+    msg_id = db.save_message(apt_id, request.user_id, request.role, message)
+             ^^^^^^^^^^^^^^^
+AttributeError: 'Database' object has no attribute 'save_message'
+
+[2026-04-05 11:06:10,488] INFO in app: [2058f97b] Response: 500
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [2058f97b] POST /api/chat/99999/send - IP: 127.0.0.1
+ERROR    app:app.py:1722 Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1711, in send_chat_message
+    msg_id = db.save_message(apt_id, request.user_id, request.role, message)
+             ^^^^^^^^^^^^^^^
+AttributeError: 'Database' object has no attribute 'save_message'
+
+INFO     app:app.py:82 [2058f97b] Response: 500
+______________ TestChatHistory.test_get_history_nonexistent_apt _______________
+tests\test_chat.py:50: in test_get_history_nonexistent_apt
+    assert response.status_code in (200, 404)
+E   assert 500 in (200, 404)
+E    +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:11,388] INFO in app: [5e446910] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:06:11,903] INFO in app: [5e446910] Response: 200
+[2026-04-05 11:06:11,905] INFO in app: [dde17d9f] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:06:12,284] INFO in app: [dde17d9f] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [5e446910] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [5e446910] Response: 200
+INFO     app:app.py:78 [dde17d9f] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [dde17d9f] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:12,287] INFO in app: [e08ea798] GET /api/chat/99999/history - IP: 127.0.0.1
+[2026-04-05 11:06:12,292] ERROR in app: Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1731, in get_chat_history
+    messages = db.get_messages(apt_id)
+               ^^^^^^^^^^^^^^^
+AttributeError: 'Database' object has no attribute 'get_messages'
+
+[2026-04-05 11:06:12,292] INFO in app: [e08ea798] Response: 500
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [e08ea798] GET /api/chat/99999/history - IP: 127.0.0.1
+ERROR    app:app.py:1734 Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1731, in get_chat_history
+    messages = db.get_messages(apt_id)
+               ^^^^^^^^^^^^^^^
+AttributeError: 'Database' object has no attribute 'get_messages'
+
+INFO     app:app.py:82 [e08ea798] Response: 500
+__________________ TestNotifications.test_get_notifications ___________________
+tests\test_chat.py:63: in test_get_notifications
+    assert response.status_code == 200
+E   assert 500 == 200
+E    +  where 500 = <WrapperTestResponse 59 bytes [500 INTERNAL SERVER ERROR]>.status_code
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:12,777] INFO in app: [fe09b73a] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:06:13,183] INFO in app: [fe09b73a] Response: 200
+[2026-04-05 11:06:13,186] INFO in app: [6591a67e] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:06:13,652] INFO in app: [6591a67e] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [fe09b73a] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [fe09b73a] Response: 200
+INFO     app:app.py:78 [6591a67e] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [6591a67e] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:13,656] INFO in app: [5aba491d] GET /api/notifications - IP: 127.0.0.1
+[2026-04-05 11:06:13,671] ERROR in app: Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1033, in get_notifications
+    notifications = db.get_notifications(user_id=user_id, recipient_type=recipient_type)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AarogyaAI\backend\database.py", line 977, in get_notifications
+    cursor.execute('''
+sqlite3.OperationalError: no such column: recipient_type
+
+[2026-04-05 11:06:13,671] INFO in app: [5aba491d] Response: 500
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [5aba491d] GET /api/notifications - IP: 127.0.0.1
+ERROR    app:app.py:1036 Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1033, in get_notifications
+    notifications = db.get_notifications(user_id=user_id, recipient_type=recipient_type)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AarogyaAI\backend\database.py", line 977, in get_notifications
+    cursor.execute('''
+sqlite3.OperationalError: no such column: recipient_type
+
+INFO     app:app.py:82 [5aba491d] Response: 500
+___________________ TestNotifications.test_get_unread_count ___________________
+tests\test_chat.py:75: in test_get_unread_count
+    assert response.status_code == 200
+E   assert 500 == 200
+E    +  where 500 = <WrapperTestResponse 59 bytes [500 INTERNAL SERVER ERROR]>.status_code
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:14,655] INFO in app: [2c0a5942] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:06:15,110] INFO in app: [2c0a5942] Response: 200
+[2026-04-05 11:06:15,112] INFO in app: [2ae9ff63] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:06:15,513] INFO in app: [2ae9ff63] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [2c0a5942] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [2c0a5942] Response: 200
+INFO     app:app.py:78 [2ae9ff63] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [2ae9ff63] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:15,518] INFO in app: [29e4ab48] GET /api/notifications/unread-count - IP: 127.0.0.1
+[2026-04-05 11:06:15,520] ERROR in app: Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1050, in get_unread_notification_count
+    count = db.get_unread_notification_count(user_id=user_id, recipient_type=recipient_type)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AarogyaAI\backend\database.py", line 995, in get_unread_notification_count
+    cursor.execute('''
+sqlite3.OperationalError: no such column: recipient_type
+
+[2026-04-05 11:06:15,520] INFO in app: [29e4ab48] Response: 500
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [29e4ab48] GET /api/notifications/unread-count - IP: 127.0.0.1
+ERROR    app:app.py:1053 Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1050, in get_unread_notification_count
+    count = db.get_unread_notification_count(user_id=user_id, recipient_type=recipient_type)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AarogyaAI\backend\database.py", line 995, in get_unread_notification_count
+    cursor.execute('''
+sqlite3.OperationalError: no such column: recipient_type
+
+INFO     app:app.py:82 [29e4ab48] Response: 500
+____________________ TestNotifications.test_mark_all_read _____________________
+tests\test_chat.py:83: in test_mark_all_read
+    assert response.status_code == 200
+E   assert 500 == 200
+E    +  where 500 = <WrapperTestResponse 59 bytes [500 INTERNAL SERVER ERROR]>.status_code
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:15,993] INFO in app: [4477d20e] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:06:16,421] INFO in app: [4477d20e] Response: 200
+[2026-04-05 11:06:16,422] INFO in app: [9a381dbc] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:06:17,147] INFO in app: [9a381dbc] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [4477d20e] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [4477d20e] Response: 200
+INFO     app:app.py:78 [9a381dbc] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [9a381dbc] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:17,166] INFO in app: [1d04da65] POST /api/notifications/read-all - IP: 127.0.0.1
+[2026-04-05 11:06:17,171] ERROR in app: Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1086, in mark_all_notifications_read
+    db.mark_all_notifications_read(user_id=user_id, recipient_type=recipient_type)
+  File "D:\AarogyaAI\backend\database.py", line 1025, in mark_all_notifications_read
+    cursor.execute('''
+sqlite3.OperationalError: no such column: recipient_type
+
+[2026-04-05 11:06:17,172] INFO in app: [1d04da65] Response: 500
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [1d04da65] POST /api/notifications/read-all - IP: 127.0.0.1
+ERROR    app:app.py:1089 Traceback (most recent call last):
+  File "D:\AarogyaAI\backend\app.py", line 1086, in mark_all_notifications_read
+    db.mark_all_notifications_read(user_id=user_id, recipient_type=recipient_type)
+  File "D:\AarogyaAI\backend\database.py", line 1025, in mark_all_notifications_read
+    cursor.execute('''
+sqlite3.OperationalError: no such column: recipient_type
+
+INFO     app:app.py:82 [1d04da65] Response: 500
+________________________ test_predict_invalid_disease _________________________
+tests\test_predictions.py:22: in test_predict_invalid_disease
+    assert 'model not available' in response.json['error']
+E   assert 'model not available' in "Unknown disease type. Allowed: ['diabetes', 'heart', 'kidney', 'liver']"
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:41,235] INFO in app: [7f26b64d] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:06:41,596] INFO in app: [7f26b64d] Response: 200
+[2026-04-05 11:06:41,600] INFO in app: [a5404ce5] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:06:41,943] INFO in app: [a5404ce5] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [7f26b64d] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [7f26b64d] Response: 200
+INFO     app:app.py:78 [a5404ce5] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [a5404ce5] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:41,945] INFO in app: [008055b3] POST /api/predict/unknown_disease - IP: 127.0.0.1
+[2026-04-05 11:06:41,945] INFO in app: [008055b3] Response: 400
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [008055b3] POST /api/predict/unknown_disease - IP: 127.0.0.1
+INFO     app:app.py:82 [008055b3] Response: 400
+_____________ TestCreatePrescription.test_create_empty_medicines ______________
+tests\test_prescriptions.py:54: in test_create_empty_medicines
+    assert response.status_code == 400
+E   assert 500 == 400
+E    +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+---------------------------- Captured stdout setup ----------------------------
+\U0001f9e0 Checking doctor dr.sarah: (1, 'dr.sarah', 'dr.sarah@hospital.com', b'$2b$12$/wOFZmJHnkVkSCTbRa6Xge9Wo8GxqfQXg.DAnPv3gVki4LNrxcRwq', 'Dr. Sarah Johnson', '555-0101', 'Diabetologist')\nStored hash: b'$2b$12$/wOFZmJHnkVkSCTbRa6Xge9Wo8GxqfQXg.DAnPv3gVki4LNrxcRwq'\nCheckPW: True
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:49,761] INFO in app: [305cd8b7] POST /api/login/doctor - IP: 127.0.0.1
+[2026-04-05 11:06:50,524] INFO in app: [305cd8b7] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [305cd8b7] POST /api/login/doctor - IP: 127.0.0.1
+INFO     app:app.py:82 [305cd8b7] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:50,526] INFO in app: [dff6519c] POST /api/prescriptions - IP: 127.0.0.1
+[2026-04-05 11:06:50,529] INFO in app: [dff6519c] Response: 500
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [dff6519c] POST /api/prescriptions - IP: 127.0.0.1
+INFO     app:app.py:82 [dff6519c] Response: 500
+____________________ TestSaveVitals.test_save_full_vitals _____________________
+tests\test_vitals.py:21: in test_save_full_vitals
+    assert response.status_code == 201
+E   assert 200 == 201
+E    +  where 200 = <WrapperTestResponse 62 bytes [200 OK]>.status_code
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:57,716] INFO in app: [e686f887] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:06:58,029] INFO in app: [e686f887] Response: 200
+[2026-04-05 11:06:58,032] INFO in app: [027cfafb] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:06:58,357] INFO in app: [027cfafb] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [e686f887] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [e686f887] Response: 200
+INFO     app:app.py:78 [027cfafb] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [027cfafb] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:58,360] INFO in app: [e795c018] POST /api/vitals - IP: 127.0.0.1
+[2026-04-05 11:06:58,366] INFO in app: [e795c018] Response: 200
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [e795c018] POST /api/vitals - IP: 127.0.0.1
+INFO     app:app.py:82 [e795c018] Response: 200
+___________________ TestSaveVitals.test_save_partial_vitals ___________________
+tests\test_vitals.py:30: in test_save_partial_vitals
+    assert response.status_code == 201
+E   assert 200 == 201
+E    +  where 200 = <WrapperTestResponse 62 bytes [200 OK]>.status_code
+---------------------------- Captured stderr setup ----------------------------
+[2026-04-05 11:06:58,764] INFO in app: [9f7575dc] POST /api/register - IP: 127.0.0.1
+[2026-04-05 11:06:59,060] INFO in app: [9f7575dc] Response: 200
+[2026-04-05 11:06:59,061] INFO in app: [383c1630] POST /api/login/patient - IP: 127.0.0.1
+[2026-04-05 11:06:59,365] INFO in app: [383c1630] Response: 200
+----------------------------- Captured log setup ------------------------------
+INFO     app:app.py:78 [9f7575dc] POST /api/register - IP: 127.0.0.1
+INFO     app:app.py:82 [9f7575dc] Response: 200
+INFO     app:app.py:78 [383c1630] POST /api/login/patient - IP: 127.0.0.1
+INFO     app:app.py:82 [383c1630] Response: 200
+---------------------------- Captured stderr call -----------------------------
+[2026-04-05 11:06:59,366] INFO in app: [6e5eb892] POST /api/vitals - IP: 127.0.0.1
+[2026-04-05 11:06:59,377] INFO in app: [6e5eb892] Response: 200
+------------------------------ Captured log call ------------------------------
+INFO     app:app.py:78 [6e5eb892] POST /api/vitals - IP: 127.0.0.1
+INFO     app:app.py:82 [6e5eb892] Response: 200
+============================== warnings summary ===============================
+C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\reportlab\lib\rl_safe_eval.py:12
+  C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\reportlab\lib\rl_safe_eval.py:12: DeprecationWarning: ast.NameConstant is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    haveNameConstant = hasattr(ast,'NameConstant')
+
+C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348
+  C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348: InconsistentVersionWarning: Trying to unpickle estimator DecisionTreeClassifier from version 1.3.0 when using version 1.3.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348
+  C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348: InconsistentVersionWarning: Trying to unpickle estimator RandomForestClassifier from version 1.3.0 when using version 1.3.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348
+  C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.3.0 when using version 1.3.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348
+  C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348: InconsistentVersionWarning: Trying to unpickle estimator DummyClassifier from version 1.3.0 when using version 1.3.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348
+  C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348: InconsistentVersionWarning: Trying to unpickle estimator DecisionTreeRegressor from version 1.3.0 when using version 1.3.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348
+  C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:348: InconsistentVersionWarning: Trying to unpickle estimator GradientBoostingClassifier from version 1.3.0 when using version 1.3.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_appointments.py: 3 warnings
+tests/test_auth.py: 2 warnings
+tests/test_chat.py: 7 warnings
+tests/test_chatbot.py: 8 warnings
+tests/test_health_records.py: 6 warnings
+tests/test_predictions.py: 4 warnings
+tests/test_prescriptions.py: 4 warnings
+tests/test_vitals.py: 7 warnings
+  D:\AarogyaAI\backend\app.py:126: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    'exp': datetime.utcnow() + timedelta(hours=expires_hours),
+
+tests/test_appointments.py: 3 warnings
+tests/test_auth.py: 2 warnings
+tests/test_chat.py: 7 warnings
+tests/test_chatbot.py: 8 warnings
+tests/test_health_records.py: 6 warnings
+tests/test_predictions.py: 4 warnings
+tests/test_prescriptions.py: 4 warnings
+tests/test_vitals.py: 7 warnings
+  D:\AarogyaAI\backend\app.py:127: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    'iat': datetime.utcnow()
+
+tests/test_appointments.py::test_book_appointment
+tests/test_appointments.py::test_doctor_appointment_actions
+tests/test_appointments.py::test_doctor_appointment_actions
+  D:\AarogyaAI\backend\app.py:664: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    if appt_date < datetime.utcnow().date():
+
+tests/test_appointments.py: 1 warning
+tests/test_auth.py: 1 warning
+tests/test_chatbot.py: 1 warning
+tests/test_health_records.py: 1 warning
+tests/test_prescriptions.py: 5 warnings
+tests/test_vitals.py: 2 warnings
+  D:\AarogyaAI\backend\app.py:298: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    'exp': datetime.utcnow() + timedelta(hours=12)
+
+tests/test_predictions.py::test_predict_diabetes
+  C:\Users\Prasad Yadav\anaconda3\Lib\site-packages\sklearn\base.py:465: UserWarning: X does not have valid feature names, but StandardScaler was fitted with feature names
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_appointments.py::test_book_appointment - AssertionError: as...
+FAILED tests/test_chat.py::TestSendChatMessage::test_send_returns_success_or_404
+FAILED tests/test_chat.py::TestChatHistory::test_get_history_nonexistent_apt
+FAILED tests/test_chat.py::TestNotifications::test_get_notifications - assert...
+FAILED tests/test_chat.py::TestNotifications::test_get_unread_count - assert ...
+FAILED tests/test_chat.py::TestNotifications::test_mark_all_read - assert 500...
+FAILED tests/test_predictions.py::test_predict_invalid_disease - assert 'mode...
+FAILED tests/test_prescriptions.py::TestCreatePrescription::test_create_empty_medicines
+FAILED tests/test_vitals.py::TestSaveVitals::test_save_full_vitals - assert 2...
+FAILED tests/test_vitals.py::TestSaveVitals::test_save_partial_vitals - asser...
+10 failed, 58 passed, 104 warnings in 74.68s (0:01:14)

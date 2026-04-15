@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,41 +14,84 @@
       opacity: 0;
       transition: opacity 0.4s ease-in-out;
     }
-    body.visible { opacity: 1; }
 
-    .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 1rem; }
-    .logout-btn {
-      background: #e74c3c; color: white; border: none; border-radius: 20px;
-      padding: 0.5rem 1.2rem; font-weight: 600;
+    body.visible {
+      opacity: 1;
     }
-    .logout-btn:hover { background: #c0392b; }
+
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 1rem;
+    }
+
+    .logout-btn {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 0.5rem 1.2rem;
+      font-weight: 600;
+    }
+
+    .logout-btn:hover {
+      background: #c0392b;
+    }
 
     .welcome-card {
       background: linear-gradient(135deg, #27ae60, #229954);
-      color: white; border-radius: 15px; padding: 2rem; margin-bottom: 2rem;
+      color: white;
+      border-radius: 15px;
+      padding: 2rem;
+      margin-bottom: 2rem;
     }
 
     .stats-card {
-      background: #fff; border-radius: 10px; padding: 1.5rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center;
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      text-align: center;
     }
-    .stats-card i { font-size: 1.8rem; margin-bottom: 10px; color: #27ae60; }
 
-    .appointment-item { border-left: 5px solid #27ae60; }
+    .stats-card i {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      color: #27ae60;
+    }
 
-    .btn-approve { background: #27ae60; color: white; border: none; }
-    .btn-reject { background: #e74c3c; color: white; border: none; }
-    .btn-approve:hover { background: #229954; }
-    .btn-reject:hover { background: #c0392b; }
+    .appointment-item {
+      border-left: 5px solid #27ae60;
+    }
+
+    .btn-approve {
+      background: #27ae60;
+      color: white;
+      border: none;
+    }
+
+    .btn-reject {
+      background: #e74c3c;
+      color: white;
+      border: none;
+    }
+
+    .btn-approve:hover {
+      background: #229954;
+    }
+
+    .btn-reject:hover {
+      background: #c0392b;
+    }
   </style>
 </head>
 
 <body>
-   
+
   <nav class="navbar">
     <div class="container d-flex justify-content-between align-items-center">
       <a class="navbar-brand fw-bold text-success"><i class="fas fa-hospital"></i> AarogyaAI - Doctor</a>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 user-info">
         <div class="user-avatar bg-success text-white rounded-circle px-3 py-2" id="doctorAvatar">D</div>
         <span id="doctorName">Doctor</span>
         <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
@@ -55,7 +99,8 @@
     </div>
   </nav>
 
-  
+
+
   <div class="container py-4">
     <div class="welcome-card">
       <h2>Welcome, Dr. <span id="welcomeName">Doctor</span>!</h2>
@@ -64,46 +109,264 @@
 
     <div class="row mb-4" id="statsContainer"></div>
 
-     
-    <div id="appointmentList" class="text-center">
-      <div class="spinner-border text-success"></div>
-      <p>Loading appointments...</p>
+    <!-- Tab Navigation -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+      <li class="nav-item">
+        <a class="nav-link active" id="appointments-tab" data-bs-toggle="tab" href="#appointments" role="tab">
+          <i class="fas fa-calendar-check"></i> Appointments
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="availability-tab" data-bs-toggle="tab" href="#availability" role="tab">
+          <i class="fas fa-clock"></i> Manage Availability
+        </a>
+      </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      <!-- Appointments Tab -->
+      <div class="tab-pane fade show active" id="appointments" role="tabpanel">
+        <div id="appointmentList" class="text-center">
+          <div class="spinner-border text-success"></div>
+          <p>Loading appointments...</p>
+        </div>
+      </div>
+
+      <!-- Availability Management Tab -->
+      <div class="tab-pane fade" id="availability" role="tabpanel">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h4 class="mb-3"><i class="fas fa-calendar-alt"></i> Weekly Availability Schedule</h4>
+
+            <!-- Add Availability Form -->
+            <div class="card mb-4 bg-light">
+              <div class="card-body">
+                <h5>Add Time Slot</h5>
+                <form id="availabilityForm" class="row g-3">
+                  <div class="col-md-3">
+                    <label class="form-label">Day of Week</label>
+                    <select class="form-select" id="dayOfWeek" required>
+                      <option value="0">Monday</option>
+                      <option value="1">Tuesday</option>
+                      <option value="2">Wednesday</option>
+                      <option value="3">Thursday</option>
+                      <option value="4">Friday</option>
+                      <option value="5">Saturday</option>
+                      <option value="6">Sunday</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">Start Time</label>
+                    <input type="time" class="form-control" id="startTime" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">End Time</label>
+                    <input type="time" class="form-control" id="endTime" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">Slot Duration (min)</label>
+                    <input type="number" class="form-control" id="slotDuration" value="30" min="15" step="15" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">Max Patients</label>
+                    <input type="number" class="form-control" id="maxAppointments" value="1" min="1" max="10" required>
+                  </div>
+                  <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">
+                      <i class="fas fa-plus"></i> Add
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Availability Calendar -->
+            <div id="availabilityCalendar">
+              <div class="text-center">
+                <div class="spinner-border text-success"></div>
+                <p>Loading availability...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
+  <script src="js/auth-guard.js"></script>
   <script>
-    const API_URL = "http://localhost:5000/api";
+    const API_URL = `${window.location.origin}/api`;
 
-    document.addEventListener("DOMContentLoaded", async () => {
-      const token = localStorage.getItem("token");
-      const doctorData = JSON.parse(localStorage.getItem("doctor") || "{}");
+    document.addEventListener('DOMContentLoaded', async () => {
+      const doctorData = AarogyaAuth.requireDoctor(); // redirects to doctor-login.html if not authenticated
+      const token = localStorage.getItem('token');
+      if (!doctorData) return; // guard already redirected
 
-      if (!token || doctorData.role !== "doctor") {
-        window.location.replace("doctor-login.html");
-        return;
-      }
-
-      document.body.classList.add("visible");
+      document.body.classList.add('visible');
       initDoctorDashboard(doctorData, token);
     });
 
-    
+
     function initDoctorDashboard(doctor, token) {
       document.getElementById("doctorName").textContent = doctor.full_name || "Doctor";
       document.getElementById("welcomeName").textContent = doctor.full_name || "Doctor";
       document.getElementById("specializationText").textContent = `Specialization: ${doctor.specialization || "N/A"}`;
       document.getElementById("doctorAvatar").textContent = doctor.full_name?.charAt(0).toUpperCase() || "D";
       loadAppointments(token);
+
+      // Initialize availability form
+      const availabilityForm = document.getElementById('availabilityForm');
+      availabilityForm.addEventListener('submit', (e) => handleAvailabilitySubmit(e, token));
+
+      // Load availability when tab is clicked
+      document.getElementById('availability-tab').addEventListener('shown.bs.tab', () => {
+        loadAvailability(token);
+      });
     }
 
-    
+    // Availability Management Functions
+    async function handleAvailabilitySubmit(e, token) {
+      e.preventDefault();
+
+      const formData = {
+        day_of_week: parseInt(document.getElementById('dayOfWeek').value),
+        start_time: document.getElementById('startTime').value,
+        end_time: document.getElementById('endTime').value,
+        slot_duration: parseInt(document.getElementById('slotDuration').value),
+        max_appointments: parseInt(document.getElementById('maxAppointments').value)
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/doctor/availability`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert('✅ Availability slot added successfully!');
+          document.getElementById('availabilityForm').reset();
+          loadAvailability(token);
+        } else {
+          alert(`❌ Failed: ${data.error || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error('Error adding availability:', err);
+        alert('Server error. Please try again.');
+      }
+    }
+
+    async function loadAvailability(token) {
+      const container = document.getElementById('availabilityCalendar');
+      container.innerHTML = '<div class="text-center"><div class="spinner-border text-success"></div><p>Loading availability...</p></div>';
+
+      try {
+        const response = await fetch(`${API_URL}/doctor/availability`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+
+        if (!data.success) throw new Error(data.error || 'Failed to load availability');
+
+        const slots = data.availability || [];
+
+        if (!slots.length) {
+          container.innerHTML = '<div class="text-center text-muted"><p>No availability slots set. Add your first slot above!</p></div>';
+          return;
+        }
+
+        // Group slots by day
+        const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const slotsByDay = {};
+
+        slots.forEach(slot => {
+          if (!slotsByDay[slot.day_of_week]) {
+            slotsByDay[slot.day_of_week] = [];
+          }
+          slotsByDay[slot.day_of_week].push(slot);
+        });
+
+        // Display calendar
+        let calendarHTML = '<div class="row">';
+
+        for (let day = 0; day < 7; day++) {
+          const daySlots = slotsByDay[day] || [];
+
+          calendarHTML += `
+            <div class="col-md-6 mb-3">
+              <div class="card ${daySlots.length ? 'border-success' : 'border-secondary'}">
+                <div class="card-header bg-success text-white">
+                  <h6 class="mb-0"><i class="fas fa-calendar-day"></i> ${dayNames[day]}</h6>
+                </div>
+                <div class="card-body ${!daySlots.length ? 'text-muted' : ''}">
+                  ${daySlots.length ? daySlots.map(slot => `
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                      <div>
+                        <strong>${slot.start_time} - ${slot.end_time}</strong><br>
+                        <small class="text-muted">
+                          ${slot.slot_duration} min slots | Max ${slot.max_appointments} patient(s)
+                        </small>
+                      </div>
+                      <button class="btn btn-sm btn-danger" onclick="deleteAvailabilitySlot(${slot.id})">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  `).join('') : '<p class="mb-0">No slots set</p>'}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        calendarHTML += '</div>';
+        container.innerHTML = calendarHTML;
+
+      } catch (err) {
+        console.error('Error loading availability:', err);
+        container.innerHTML = '<div class="text-center text-danger">Error loading availability</div>';
+      }
+    }
+
+    async function deleteAvailabilitySlot(slotId) {
+      if (!confirm('Are you sure you want to delete this availability slot?')) return;
+
+      const token = localStorage.getItem('token');
+
+      try {
+        const response = await fetch(`${API_URL}/doctor/availability/${slotId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert('✅ Slot deleted successfully!');
+          loadAvailability(token);
+        } else {
+          alert(`❌ Failed: ${data.error || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error('Error deleting slot:', err);
+        alert('Server error. Please try again.');
+      }
+    }
+
+
     function logout() {
       localStorage.removeItem("token");
       localStorage.removeItem("doctor");
       window.location.replace("doctor-login.html");
     }
 
-    
+
     async function loadAppointments(token) {
       const listContainer = document.getElementById("appointmentList");
       const statsContainer = document.getElementById("statsContainer");
@@ -118,7 +381,7 @@
 
         const appointments = data.appointments || [];
 
-        
+
         const total = appointments.length;
         const approved = appointments.filter((a) => a.status === "approved").length;
         const pending = appointments.filter((a) => a.status === "pending").length;
@@ -131,7 +394,7 @@
           <div class="col-md-3"><div class="stats-card"><i class="fas fa-times-circle"></i><h3>${rejected}</h3><p>Rejected</p></div></div>
         `;
 
-         
+
         if (!appointments.length) {
           listContainer.innerHTML = `<div class="text-center text-muted mt-4"><p>No appointments yet.</p></div>`;
           return;
@@ -153,17 +416,25 @@
             </div>
             ${apt.notes ? `<p class="mt-2 mb-2"><strong>Notes:</strong> ${apt.notes}</p>` : ""}
 
-            ${apt.status === "pending"
-              ? `
-              <div class="mt-3 d-flex gap-2">
+            <div class="mt-3 d-flex flex-wrap gap-2">
+              ${apt.status === "pending" ? `
                 <button class="btn btn-approve btn-sm" onclick="updateStatus(${apt.id}, 'approved')">
                   <i class="fas fa-check-circle"></i> Approve
                 </button>
                 <button class="btn btn-reject btn-sm" onclick="rejectAppointment(${apt.id})">
                   <i class="fas fa-times-circle"></i> Reject
+                </button>` : ""}
+              <a class="btn btn-sm btn-outline-primary" href="chat.html?apt_id=${apt.id}">
+                <i class="fas fa-comments"></i> Chat
+              </a>
+              ${apt.status === "approved" ? `
+                <button class="btn btn-sm btn-outline-secondary" onclick="openPrescriptionModal(${apt.id}, ${apt.patient_id || apt.user_id})">
+                  <i class="fas fa-prescription-bottle-alt"></i> Prescribe
                 </button>
-              </div>`
-              : ""}
+                <button class="btn btn-sm btn-outline-info ms-1" onclick="viewPatientRecords(${apt.patient_id || apt.user_id})">
+                  <i class="fas fa-file-medical"></i> View Records
+                </button>` : ""}
+            </div>
           </div>`
           )
           .join("");
@@ -173,8 +444,8 @@
       }
     }
 
-     
-      async function updateStatus(appointmentId, newStatus, reason = null) {
+
+    async function updateStatus(appointmentId, newStatus, reason = null) {
       const token = localStorage.getItem("token");
       const endpoint =
         newStatus === "approved"
@@ -204,7 +475,7 @@
       }
     }
 
-    
+
     function rejectAppointment(appointmentId) {
       const reason = prompt("Enter reason for rejection (optional):");
       updateStatus(appointmentId, "rejected", reason);
@@ -212,16 +483,248 @@
 
     function getStatusClass(status) {
       switch (status) {
-        case "approved":
-          return "bg-success text-white";
-        case "rejected":
-          return "bg-danger text-white";
-        case "pending":
-          return "bg-warning text-dark";
-        default:
-          return "bg-secondary text-white";
+        case "approved": return "bg-success text-white";
+        case "rejected": return "bg-danger text-white";
+        case "pending":  return "bg-warning text-dark";
+        default:         return "bg-secondary text-white";
+      }
+    }
+
+    // ── Prescription Modal ───────────────────────────────────────────────────────
+    let _rxAptId = null, _rxPatId = null;
+
+    function openPrescriptionModal(aptId, patId) {
+      _rxAptId = aptId;
+      _rxPatId = patId;
+      document.getElementById('rxAptId').textContent = aptId;
+      document.getElementById('rxMedicineRows').innerHTML = medicineRowHtml();
+      document.getElementById('rxError').classList.add('d-none');
+      document.getElementById('rxSuccess').classList.add('d-none');
+      new bootstrap.Modal(document.getElementById('prescriptionModal')).show();
+    }
+
+    function medicineRowHtml(idx = 0) {
+      return `
+        <div class="medicine-row border rounded p-2 mb-2" id="medRow${idx}">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label form-label-sm">Medicine Name</label>
+              <input type="text" class="form-control form-control-sm rx-med-name" placeholder="e.g. Metformin" required />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label form-label-sm">Dosage</label>
+              <input type="text" class="form-control form-control-sm rx-med-dose" placeholder="500 mg" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label form-label-sm">Frequency</label>
+              <input type="text" class="form-control form-control-sm rx-med-freq" placeholder="Twice daily" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label form-label-sm">Duration</label>
+              <input type="text" class="form-control form-control-sm rx-med-dur" placeholder="14 days" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label form-label-sm">Instructions</label>
+              <input type="text" class="form-control form-control-sm rx-med-inst" placeholder="After food" />
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+              <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.medicine-row').remove()">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    let _medIdx = 1;
+    function addMedicineRow() {
+      document.getElementById('rxMedicineRows').insertAdjacentHTML('beforeend', medicineRowHtml(_medIdx++));
+    }
+
+    async function submitPrescription() {
+      const errEl = document.getElementById('rxError');
+      const okEl  = document.getElementById('rxSuccess');
+      const btn   = document.getElementById('rxSubmitBtn');
+      errEl.classList.add('d-none');
+      okEl.classList.add('d-none');
+
+      const rows = document.querySelectorAll('.medicine-row');
+      const medicines = [];
+      rows.forEach(row => {
+        const name = row.querySelector('.rx-med-name')?.value.trim();
+        if (name) {
+          medicines.push({
+            name,
+            dosage:       row.querySelector('.rx-med-dose')?.value.trim() || '',
+            frequency:    row.querySelector('.rx-med-freq')?.value.trim() || '',
+            duration:     row.querySelector('.rx-med-dur')?.value.trim()  || '',
+            instructions: row.querySelector('.rx-med-inst')?.value.trim() || '',
+          });
+        }
+      });
+
+      if (!medicines.length) {
+        errEl.textContent = 'Please add at least one medicine.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
+      const token = localStorage.getItem('token');
+
+      try {
+        const res  = await fetch(`${API_URL}/prescriptions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({
+            appointment_id: _rxAptId,
+            patient_id:     _rxPatId,
+            medicines:      medicines,
+            diagnosis:      document.getElementById('rxDiagnosis').value.trim(),
+            notes:          document.getElementById('rxNotes').value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          okEl.innerHTML = '<i class="fas fa-check-circle me-1"></i>Prescription saved successfully!';
+          okEl.classList.remove('d-none');
+          btn.innerHTML = '<i class="fas fa-check"></i> Saved';
+        } else {
+          throw new Error(data.error || 'Failed to save prescription');
+        }
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('d-none');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save me-1"></i>Save Prescription';
+      }
+    }
+    async function viewPatientRecords(patientId) {
+      new bootstrap.Modal(document.getElementById('recordsModal')).show();
+      const list = document.getElementById('recordsList');
+      list.innerHTML = '<div class="text-center text-muted"><div class="spinner-border text-primary"></div><p>Fetching records...</p></div>';
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`${API_URL}/health-records?patient_id=${patientId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!data.success || !data.records || data.records.length === 0) {
+           list.innerHTML = '<div class="col-12"><div class="alert alert-info mb-0">No health records uploaded by this patient yet.</div></div>';
+           return;
+        }
+        list.innerHTML = data.records.map(r => `
+          <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+               <div class="card-body">
+                 <h6 class="card-title text-primary fw-bold"><i class="fas fa-file-alt me-2"></i>${r.original_filename || r.filename}</h6>
+                 <p class="card-text small mb-1"><strong>Category:</strong> ${r.category || 'General'}</p>
+                 <p class="card-text small mb-1"><strong>Type:</strong> ${r.file_type || '—'} &nbsp;|&nbsp; <strong>Size:</strong> ${r.file_size ? Math.round(r.file_size/1024) + ' KB' : '—'}</p>
+                 <p class="card-text small mb-1"><strong>Uploaded:</strong> ${new Date(r.uploaded_at).toLocaleDateString()}</p>
+                 <p class="card-text small text-muted">${r.description || 'No description provided'}</p>
+                 <button class="btn btn-sm btn-primary w-100 mt-2" onclick="downloadRecord(${r.id})">
+                   <i class="fas fa-download me-1"></i> Download File
+                 </button>
+               </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        list.innerHTML = '<div class="col-12"><div class="alert alert-danger mb-0">Error fetching records.</div></div>';
+      }
+    }
+
+    async function downloadRecord(recordId) {
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`${API_URL}/health-records/${recordId}/download`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert('Download failed: ' + (err.error || res.status));
+          return;
+        }
+        const blob = await res.blob();
+        const contentDisposition = res.headers.get('Content-Disposition') || '';
+        const match = contentDisposition.match(/filename="?([^"]+)"?/);
+        const filename = match ? match[1] : `health_record_${recordId}`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert('Download error: ' + err.message);
       }
     }
   </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="js/notifications.js"></script>
+
+  <!-- Patient Records Modal -->
+  <div class="modal fade" id="recordsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="fas fa-file-medical me-2"></i>Patient Health Records</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="recordsList" class="row g-3"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prescription Modal -->
+  <div class="modal fade" id="prescriptionModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title"><i class="fas fa-prescription-bottle-alt me-2"></i>Write Prescription</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted mb-3">Appointment <strong>#<span id="rxAptId"></span></strong></p>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Diagnosis / Condition</label>
+            <input type="text" class="form-control" id="rxDiagnosis" placeholder="e.g. Type 2 Diabetes Mellitus" />
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-semibold mb-0"><i class="fas fa-pills me-2 text-success"></i>Medicines</h6>
+            <button class="btn btn-sm btn-outline-success" onclick="addMedicineRow()">
+              <i class="fas fa-plus me-1"></i>Add Medicine
+            </button>
+          </div>
+          <div id="rxMedicineRows"></div>
+
+          <div class="mb-3 mt-3">
+            <label class="form-label fw-semibold">Doctor's Notes (optional)</label>
+            <textarea class="form-control" id="rxNotes" rows="2" placeholder="Additional instructions, follow-up date, dietary advice…"></textarea>
+          </div>
+
+          <div id="rxError" class="alert alert-danger d-none"></div>
+          <div id="rxSuccess" class="alert alert-success d-none"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-success" id="rxSubmitBtn" onclick="submitPrescription()">
+            <i class="fas fa-save me-1"></i>Save Prescription
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
+
 </html>

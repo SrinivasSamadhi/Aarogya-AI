@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Vitals Tracker - AarogyaAI</title>
+  <meta name="description" content="Track and monitor your health vitals including blood pressure, blood sugar, BMI, heart rate and oxygen levels over time." />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/auth-guard.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, rgba(14,165,233,.12) 0%, rgba(99,102,241,.12) 100%), #f0f4f8;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      padding: .85rem 0;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .navbar-brand { font-weight: 700; font-size: 1.3rem; color: #0369a1 !important; }
+    .back-btn {
+      background: linear-gradient(135deg,#0ea5e9,#0369a1);
+      color: #fff; border: none; border-radius: 10px;
+      padding: .45rem 1.1rem; font-weight: 600; cursor: pointer; transition: .2s;
+    }
+    .back-btn:hover { transform: translateX(-3px); }
+
+    /* Page header */
+    .page-header {
+      background: linear-gradient(135deg,#0f172a,#1e3a5f);
+      color: #fff; padding: 2.5rem 0; text-align: center; margin-bottom: 2rem;
+    }
+    .page-header h1 { font-size: 2rem; font-weight: 700; }
+    .page-header p { opacity: .85; margin-top: .4rem; }
+
+    /* Cards */
+    .card-glass {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+      padding: 1.8rem;
+      margin-bottom: 1.8rem;
+    }
+    .card-glass h5 { font-weight: 700; color: #0369a1; margin-bottom: 1.2rem; }
+
+    /* Status pills */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .status-pill {
+      border-radius: 14px;
+      padding: 1rem;
+      text-align: center;
+      font-weight: 600;
+    }
+    .status-pill .value { font-size: 1.6rem; font-weight: 800; }
+    .status-pill .label { font-size: .78rem; opacity: .75; margin-top: .2rem; }
+    .status-pill .badge-status {
+      display: inline-block; margin-top: .3rem;
+      padding: .2rem .7rem; border-radius: 20px;
+      font-size: .72rem; font-weight: 700;
+    }
+    .normal   { background: #f0fdf4; color: #166534; }
+    .warning  { background: #fffbeb; color: #92400e; }
+    .danger   { background: #fef2f2; color: #991b1b; }
+    .neutral  { background: #f1f5f9; color: #475569; }
+    .badge-normal  { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef9c3; color: #854d0e; }
+    .badge-danger  { background: #fee2e2; color: #991b1b; }
+    .badge-neutral { background: #e2e8f0; color: #475569; }
+
+    /* Form */
+    .form-label { font-weight: 600; color: #374151; font-size: .9rem; }
+    .form-control, .form-select {
+      border-radius: 10px; border: 2px solid #e2e8f0;
+      padding: .65rem 1rem; transition: border .2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 .2rem rgba(14,165,233,.15);
+    }
+    .btn-save {
+      background: linear-gradient(135deg,#0ea5e9,#0369a1);
+      color: #fff; border: none; border-radius: 12px;
+      padding: .75rem 2rem; font-weight: 600; width: 100%;
+      transition: all .2s;
+    }
+    .btn-save:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(14,165,233,.35); }
+
+    /* Charts */
+    .chart-container { position: relative; height: 220px; }
+
+    /* Range filter */
+    .range-btns .btn { border-radius: 20px; font-size: .82rem; font-weight: 600; margin-right: .3rem; }
+    .range-btns .btn.active { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+
+    /* Alert */
+    #alertMsg { display: none; border-radius: 10px; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <!-- Auth check -->
+  <script>AarogyaAuth.requirePatient();</script>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a class="navbar-brand" href="#"><i class="fas fa-heartbeat me-2"></i>AarogyaAI</a>
+      <button class="back-btn" onclick="window.location.href='patient-dashboard.html'">
+        <i class="fas fa-arrow-left me-1"></i> Dashboard
+      </button>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <h1><i class="fas fa-chart-line me-2"></i>Health Vitals Tracker</h1>
+      <p>Log and monitor your key health indicators over time</p>
+    </div>
+  </div>
+
+  <div class="container pb-5">
+    <div class="row">
+
+      <!-- ── Log New Reading ── -->
+      <div class="col-lg-4 mb-4">
+        <div class="card-glass">
+          <h5><i class="fas fa-plus-circle me-2"></i>Log Today's Vitals</h5>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Systolic BP <small>(mmHg)</small></label>
+              <input type="number" class="form-control" id="systolic_bp" placeholder="e.g. 120" min="60" max="250">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Diastolic BP <small>(mmHg)</small></label>
+              <input type="number" class="form-control" id="diastolic_bp" placeholder="e.g. 80" min="40" max="150">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Blood Sugar <small>(mg/dL)</small></label>
+              <input type="number" class="form-control" id="blood_sugar" placeholder="e.g. 100" min="40" max="600" step="0.1">
+            </div>
+            <div class="col-6">
+              <label class="form-label">BMI</label>
+              <input type="number" class="form-control" id="bmi" placeholder="e.g. 22.5" min="10" max="70" step="0.1">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Heart Rate <small>(bpm)</small></label>
+              <input type="number" class="form-control" id="heart_rate" placeholder="e.g. 72" min="30" max="220">
+            </div>
+            <div class="col-12">
+              <label class="form-label">SpO₂ <small>(%)</small></label>
+              <input type="number" class="form-control" id="spo2" placeholder="e.g. 98" min="70" max="100" step="0.1">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes <small>(optional)</small></label>
+              <input type="text" class="form-control" id="notes" placeholder="e.g. After exercise" maxlength="200">
+            </div>
+          </div>
+
+          <div id="alertMsg" class="alert mt-3"></div>
+          <button class="btn-save mt-3" id="saveBtn" onclick="saveVitals()">
+            <i class="fas fa-save me-2"></i>Save Reading
+          </button>
+        </div>
+
+        <!-- Reference Ranges -->
+        <div class="card-glass">
+          <h5><i class="fas fa-info-circle me-2"></i>Normal Ranges</h5>
+          <table class="table table-sm" style="font-size:.85rem;">
+            <tbody>
+              <tr><td>Blood Pressure</td><td class="text-success fw-bold">&lt; 120/80</td></tr>
+              <tr><td>Blood Sugar (fasting)</td><td class="text-success fw-bold">70–100 mg/dL</td></tr>
+              <tr><td>BMI</td><td class="text-success fw-bold">18.5–24.9</td></tr>
+              <tr><td>Heart Rate</td><td class="text-success fw-bold">60–100 bpm</td></tr>
+              <tr><td>SpO₂</td><td class="text-success fw-bold">≥ 95%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Charts & Status ── -->
+      <div class="col-lg-8">
+
+        <!-- Latest Summary -->
+        <div class="card-glass">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i>Latest Reading</h5>
+            <div class="range-btns">
+              <button class="btn btn-outline-secondary btn-sm" onclick="loadCharts(7)" id="btn7">7d</button>
+              <button class="btn btn-outline-secondary btn-sm active" onclick="loadCharts(30)" id="btn30">30d</button>
+              <button class="btn btn-outline-secondary btn-sm" onclick="loadCharts(90)" id="btn90">90d</button>
+            </div>
+          </div>
+          <div class="status-grid" id="statusGrid">
+            <div class="status-pill neutral">
+              <div class="value">—</div>
+              <div class="label">Blood Pressure</div>
+              <span class="badge-status badge-neutral">No data</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card-glass">
+              <h5 style="font-size:.95rem;"><i class="fas fa-heartbeat me-2" style="color:#ef4444;"></i>Blood Pressure</h5>
+              <div class="chart-container"><canvas id="bpChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card-glass">
+              <h5 style="font-size:.95rem;"><i class="fas fa-tint me-2" style="color:#f59e0b;"></i>Blood Sugar</h5>
+              <div class="chart-container"><canvas id="sugarChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card-glass">
+              <h5 style="font-size:.95rem;"><i class="fas fa-weight me-2" style="color:#8b5cf6;"></i>BMI</h5>
+              <div class="chart-container"><canvas id="bmiChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card-glass">
+              <h5 style="font-size:.95rem;"><i class="fas fa-heart me-2" style="color:#ec4899;"></i>Heart Rate</h5>
+              <div class="chart-container"><canvas id="hrChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card-glass">
+              <h5 style="font-size:.95rem;"><i class="fas fa-lungs me-2" style="color:#06b6d4;"></i>SpO₂ — Oxygen Saturation</h5>
+              <div class="chart-container"><canvas id="spo2Chart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_URL = `${window.location.origin}/api`;
+    const token   = localStorage.getItem('token');
+    let charts    = {};
+
+    // ── helpers ────────────────────────────────────────────────────────────────
+    function showMsg(msg, type) {
+      const el = document.getElementById('alertMsg');
+      el.className = `alert alert-${type}`;
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    function fmtDate(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return `${d.getDate()}/${d.getMonth()+1}`;
+    }
+
+    function statusClass(value, low, high) {
+      if (value === null || value === undefined) return 'neutral';
+      if (value < low || value > high) return 'danger';
+      if (value < low * 1.05 || value > high * 0.95) return 'warning';
+      return 'normal';
+    }
+
+    // ── save reading ─────────────────────────────────────────────────────────
+    async function saveVitals() {
+      const fields = ['systolic_bp','diastolic_bp','blood_sugar','bmi','heart_rate','spo2'];
+      const data = {};
+      fields.forEach(f => {
+        const v = document.getElementById(f).value;
+        if (v !== '') data[f] = parseFloat(v);
+      });
+      data.notes = document.getElementById('notes').value.trim();
+
+      if (Object.keys(data).length <= 1 && !data.notes) {
+        showMsg('Please fill in at least one vital reading.', 'warning'); return;
+      }
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving…';
+
+      try {
+        const res = await fetch(`${API_URL}/vitals`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify(data),
+        });
+        const json = await res.json();
+        if (json.success) {
+          showMsg('✅ Vitals saved successfully!', 'success');
+          fields.forEach(f => document.getElementById(f).value = '');
+          document.getElementById('notes').value = '';
+          loadLatest();
+          loadCharts(currentDays);
+        } else {
+          showMsg('❌ ' + (json.error || 'Save failed'), 'danger');
+        }
+      } catch { showMsg('❌ Connection error', 'danger'); }
+      finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save me-2"></i>Save Reading';
+      }
+    }
+
+    // ── load latest summary ───────────────────────────────────────────────────
+    async function loadLatest() {
+      try {
+        const res  = await fetch(`${API_URL}/vitals/latest`, { headers: { 'Authorization': `Bearer ${token}` } });
+        const json = await res.json();
+        const r    = json.reading;
+        const grid = document.getElementById('statusGrid');
+
+        if (!r) {
+          grid.innerHTML = `<div class="status-pill neutral"><div class="value">—</div><div class="label">No readings yet</div><span class="badge-status badge-neutral">Log your first vital</span></div>`;
+          return;
+        }
+
+        const items = [
+          { label: 'Blood Pressure', value: r.systolic_bp ? `${r.systolic_bp}/${r.diastolic_bp}` : null, raw: r.systolic_bp, lo: 90, hi: 120, unit: 'mmHg' },
+          { label: 'Blood Sugar',    value: r.blood_sugar,   lo: 70,  hi: 100,  unit: 'mg/dL' },
+          { label: 'BMI',            value: r.bmi,           lo: 18.5,hi: 24.9, unit: '' },
+          { label: 'Heart Rate',     value: r.heart_rate,    lo: 60,  hi: 100,  unit: 'bpm' },
+          { label: 'SpO₂',          value: r.spo2,          lo: 95,  hi: 100,  unit: '%' },
+        ];
+
+        grid.innerHTML = items.map(item => {
+          const cls = statusClass(item.raw ?? item.value, item.lo, item.hi);
+          const labels = { normal:'✅ Normal', warning:'⚠️ Borderline', danger:'🔴 High Risk', neutral:'— No data' };
+          return `<div class="status-pill ${cls}">
+            <div class="value">${item.value ?? '—'}</div>
+            <div class="label">${item.label}${item.unit ? ' ('+item.unit+')' : ''}</div>
+            <span class="badge-status badge-${cls}">${labels[cls]}</span>
+          </div>`;
+        }).join('');
+      } catch { console.error('Failed to load latest vitals'); }
+    }
+
+    // ── build chart ───────────────────────────────────────────────────────────
+    function makeChart(id, label, color, labels, values, refLow, refHigh) {
+      if (charts[id]) charts[id].destroy();
+      const ctx = document.getElementById(id).getContext('2d');
+      charts[id] = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label,
+              data: values,
+              borderColor: color,
+              backgroundColor: color + '22',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointBackgroundColor: color,
+              tension: 0.35,
+              fill: true,
+            },
+            refLow ? {
+              label: 'Normal Range',
+              data: Array(labels.length).fill(refLow),
+              borderColor: '#22c55e44',
+              borderDash: [5,5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+            } : null,
+            refHigh ? {
+              label: 'Upper Limit',
+              data: Array(labels.length).fill(refHigh),
+              borderColor: '#ef444444',
+              borderDash: [5,5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+            } : null,
+          ].filter(Boolean),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    // ── load & render charts ─────────────────────────────────────────────────
+    let currentDays = 30;
+    async function loadCharts(days = 30) {
+      currentDays = days;
+      ['btn7','btn30','btn90'].forEach(id => document.getElementById(id).classList.remove('active'));
+      document.getElementById(`btn${days}`).classList.add('active');
+
+      try {
+        const res  = await fetch(`${API_URL}/vitals/history?days=${days}`, { headers: { 'Authorization': `Bearer ${token}` } });
+        const json = await res.json();
+        const R    = json.readings || [];
+
+        const dates  = R.map(r => fmtDate(r.recorded_at));
+        const noData = '<p class="text-center text-muted mt-4">No data in this range.</p>';
+
+        if (!R.length) {
+          ['bpChart','sugarChart','bmiChart','hrChart','spo2Chart'].forEach(id => {
+            const c = document.getElementById(id);
+            if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+            c.style.display = 'none';
+            if (!c.nextElementSibling) c.insertAdjacentHTML('afterend', noData);
+          });
+          return;
+        }
+
+        makeChart('bpChart',    'Systolic BP', '#ef4444', dates, R.map(r => r.systolic_bp),  90,  120);
+        makeChart('sugarChart', 'Blood Sugar', '#f59e0b', dates, R.map(r => r.blood_sugar),   70,  100);
+        makeChart('bmiChart',   'BMI',         '#8b5cf6', dates, R.map(r => r.bmi),          18.5, 24.9);
+        makeChart('hrChart',    'Heart Rate',  '#ec4899', dates, R.map(r => r.heart_rate),    60,  100);
+        makeChart('spo2Chart',  'SpO₂',       '#06b6d4', dates, R.map(r => r.spo2),           95,  100);
+
+        ['bpChart','sugarChart','bmiChart','hrChart','spo2Chart'].forEach(id => {
+          const c = document.getElementById(id);
+          c.style.display = '';
+          const p = c.nextElementSibling;
+          if (p && p.tagName === 'P') p.remove();
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    // ── init ─────────────────────────────────────────────────────────────────
+    loadLatest();
+    loadCharts(30);
+  </script>
+</body>
+</html>
