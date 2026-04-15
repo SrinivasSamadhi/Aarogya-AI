@@ -279,8 +279,12 @@ Test coverage includes: auth, predictions, appointments, vitals, health records,
 
 ---
 
-## 👨‍💻 Author
+## 👨‍💻 Authors
 
 **Ramesh Siravati** — B.Tech Student  
 📧 rameshsiravati2004@gmail.com  
 🔗 [linkedin.com/in/rameshsiravati](https://linkedin.com/in/rameshsiravati)
+
+**Srinivasulu Samadhi** — B.Tech CSE Student  
+📧 srinivassamadhi1@gmail.com  
+🔗 [www.linkedin.com/in/samadhi-srinivasulu-162390257](https://www.linkedin.com/in/samadhi-srinivasulu-162390257)
